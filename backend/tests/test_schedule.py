@@ -11,7 +11,9 @@ from urllib.request import Request, urlopen
 from moon_observe_backend.audio import CLICK_TRACK_ID
 from moon_observe_backend.control import PresetStore, make_server
 from moon_observe_backend.effects import default_preset
-from moon_observe_backend.schedule import DEFAULT_SETTINGS, Scheduler, in_hours, show_for, validate_settings
+from moon_observe_backend.schedule import (
+    DEFAULT_SETTINGS, Scheduler, closed_on, in_hours, opening_day, show_for, validate_settings,
+)
 from moon_observe_backend.show import ShowPlayer, ShowStore
 from moon_observe_backend.wind import WindStandby
 
@@ -103,11 +105,27 @@ class SettingsTests(unittest.TestCase):
             {"showHours": {"start": "17:30"}}, {"showHours": {"start": "17:30", "end": "25:00"}},
             {"showMinutes": [60]}, {"showMinutes": [0, 0]}, {"showMinutes": [0.5]}, {"showRepeats": 0}, {"showRepeats": 51},
             {"showRepeats": 2.0},
+            {"closedDays": {"weekdays": [0], "offGroups": []}}, {"closedDays": {"weekdays": [8], "offGroups": []}},
+            {"closedDays": {"weekdays": [1, 1], "offGroups": []}}, {"closedDays": {"weekdays": ["1"], "offGroups": []}},
+            {"closedDays": {"weekdays": [1], "offGroups": ["lamp"]}}, {"closedDays": {"weekdays": [1]}},
         ):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate_settings({**settings(), **change})
         with self.assertRaises(ValueError):
             validate_settings({key: value for key, value in settings().items() if key != "startMotors"})
+
+    def test_closed_days_are_normalized(self):
+        valid = validate_settings(settings(closedDays={"weekdays": [7, 1], "offGroups": ["ball", "spinner"]}))
+        self.assertEqual({"weekdays": [1, 7], "offGroups": ["spinner", "ball"]}, valid["closedDays"])
+        self.assertEqual({"weekdays": [], "offGroups": ["spinner", "ball"]}, DEFAULT_SETTINGS["closedDays"])
+
+    def test_opening_day_of_hours_past_midnight(self):
+        night = settings(hours={"start": "18:00", "end": "02:00"}, closedDays={"weekdays": [1], "offGroups": []})
+        # 週日 18:00 開到週一 02:00：都算週日（不是休館日）；週一 18:00 起才是休館日。
+        # Sunday 18:00 to Monday 02:00 belongs to Sunday; the closed day starts Monday 18:00.
+        self.assertEqual([date(2026, 11, 15), date(2026, 11, 15), date(2026, 11, 16)],
+                         [opening_day(night, datetime(2026, 11, day, hour, 0)) for day, hour in ((15, 23), (16, 2), (16, 18))])
+        self.assertEqual([False, True], [closed_on(night, date(2026, 11, day)) for day in (15, 16)])
 
     def test_hours_and_date_shows(self):
         day = settings()
@@ -207,6 +225,48 @@ class SchedulerTests(unittest.TestCase):
         self.assertEqual([("stop",), ("motors", False), ("standby", True)], none.advance(1))
         self.assertEqual([("standby", True)], none.go("10:00"))
 
+    def test_a_closed_monday_keeps_only_the_washes_on_inside_the_hours(self):
+        monday = {"weekdays": [1], "offGroups": ["spinner", "ball"]}
+        world = World("09:00", settings(closedDays=monday, showMinutes=[0, 30]))
+        world.time = datetime(2026, 11, 16, 9, 0)  # 週一 / Monday
+        self.assertEqual([("stop",), ("motors", False), ("standby", True), ("blackout", ("spinner", "ball", "wash"), True)],
+                         world.advance(1))
+        self.assertEqual("off", world.phase())
+        # 下一場跳過休館日，是週二 11:00。 / The next show skips the closed day: Tuesday 11:00.
+        self.assertEqual({"at": "2026-11-17T11:00", "showId": "demo"}, world.scheduler.state()["status"]["nextShow"])
+        # 10:00：只恢復洗牆燈，轉燈、球燈維持關閉；不播待機以外的東西。 / 10:00: only the washes come back.
+        self.assertEqual([("stop",), ("motors", False), ("standby", True), ("blackout", ("wash",), False)], world.go("10:00"))
+        self.assertEqual("closed", world.phase())
+        # 表演時間不演出、不動馬達。 / Show times play nothing and leave the motors alone.
+        for at in ("11:00", "15:00", "18:00", "20:00"):
+            self.assertEqual([], world.go(at))
+        self.assertEqual("closed", world.phase())
+        # 20:30 關閉時間：洗牆燈也關（照平常的 offGroups），那一場也不播。 / Closing: the washes go dark too.
+        self.assertEqual([("stop",), ("motors", False), ("standby", True), ("blackout", ("wash",), True)], world.go("20:30"))
+        self.assertEqual("off", world.phase())
+        # 週二照常開門。 / Tuesday opens as usual.
+        world.time = datetime(2026, 11, 17, 9, 59)
+        self.assertEqual([("blackout", ("spinner", "ball", "wash"), False), ("standby", True)], world.go("10:00"))
+        self.assertIn(("play", "demo"), world.go("11:00"))
+
+    def test_changing_the_closed_days_applies_at_once(self):
+        world = World("12:00", settings())
+        world.time = datetime(2026, 11, 16, 12, 0)  # 週一 / Monday
+        world.advance(1)
+        self.assertEqual("standby", world.phase())
+        world.begin()
+        del world.events[:]
+        # 營業中改成週一休館：演出停、馬達停、轉燈球燈關。 / Made a closed day while open: everything but the washes stops.
+        world.scheduler.apply(settings(closedDays={"weekdays": [1], "offGroups": ["spinner", "ball"]}))
+        self.assertEqual([("stop",), ("motors", False), ("standby", True), ("blackout", ("spinner", "ball"), True)],
+                         world.events)
+        self.assertEqual("closed", world.phase())
+        # 改回不休館：燈恢復、回到待機。 / Back to an open day: the lights return and standby plays.
+        del world.events[:]
+        world.scheduler.apply(settings())
+        self.assertEqual([("blackout", ("spinner", "ball"), False), ("standby", True)], world.events)
+        self.assertEqual("standby", world.phase())
+
     def test_date_rule_picks_the_show(self):
         world = World("10:30", settings(dateShows=[{"from": "11-01", "to": "11-30", "showId": "xmas"}]))
         world.advance(1)
@@ -266,12 +326,13 @@ class SchedulerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "schedule.json"
             old = {key: value for key, value in settings().items()
-                   if key not in ("showHours", "showMinutes", "showRepeats", "motorDelaySeconds")}
+                   if key not in ("showHours", "showMinutes", "showRepeats", "motorDelaySeconds", "closedDays")}
             path.write_text(json.dumps(old), encoding="utf-8")
             world = World(path=path)
             self.assertIsNone(world.scheduler.warning)
             self.assertEqual(([0, 30], 6, 0), (world.scheduler.settings["showMinutes"], world.scheduler.settings["showRepeats"],
                                                world.scheduler.settings["motorDelaySeconds"]))
+            self.assertEqual([], world.scheduler.settings["closedDays"]["weekdays"])
 
     def test_a_show_started_by_hand_returns_to_standby(self):
         world = World("10:30", settings())

@@ -715,12 +715,15 @@ export type ScheduleSettings = {
   showId: string | null
   /** 指定日期範圍改播別的演出（由上往下第一個符合的）。 / Other shows for date ranges; the first match wins. */
   dateShows: { from: string; to: string; showId: string }[]
+  /** 休館日（1 = 週一 … 7 = 週日，看營業開始那天）：營業時間內不演出、馬達停，只關閉 offGroups；營業時間外照平常關閉。
+   *  Closed weekdays (1 = Monday): no shows and motors stop; inside the hours only these groups go dark. */
+  closedDays: { weekdays: number[]; offGroups: ScheduleGroup[] }
 }
 
 export type ScheduleState = {
   settings: ScheduleSettings
   status: {
-    phase: 'disabled' | 'off' | 'standby' | 'show'
+    phase: 'disabled' | 'off' | 'closed' | 'standby' | 'show'
     serverTime: string
     inHours: boolean
     todayShowId: string | null

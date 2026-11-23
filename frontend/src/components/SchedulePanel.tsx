@@ -10,9 +10,12 @@ const GROUPS: { id: ScheduleGroup; label: string }[] = [
   { id: 'wash', label: '洗牆燈' },
 ]
 
+const WEEKDAYS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日']
+
 const PHASES: Record<ScheduleState['status']['phase'], string> = {
   disabled: '排程停用（手動控制）',
   off: '啟動時間外：馬達停止、選擇的燈組關閉',
+  closed: '休館日：不演出、馬達停止，只關閉休館日選擇的燈組',
   standby: '待機效果（馬達停著）',
   show: '演出中',
 }
@@ -219,6 +222,42 @@ export function SchedulePanel() {
           </label>
         ))}
       </div>
+      <span className="schedule-caption">休館日（整天不演出、馬達停止；看啟動時間開始那天的星期）</span>
+      <div className="schedule-row">
+        {WEEKDAYS.map((label, index) => (
+          <label key={label} className="audio-option">
+            <input type="checkbox" checked={settings.closedDays.weekdays.includes(index + 1)}
+              onChange={(event) => edit({
+                closedDays: {
+                  ...settings.closedDays,
+                  weekdays: WEEKDAYS.map((_, at) => at + 1).filter((day) =>
+                    (day === index + 1 ? event.target.checked : settings.closedDays.weekdays.includes(day))),
+                },
+              })} />
+            {label}
+          </label>
+        ))}
+      </div>
+      {settings.closedDays.weekdays.length > 0 && (
+        <>
+          <span className="schedule-caption">休館日在啟動時間內關閉的燈組（沒勾的照亮；啟動時間外照上面的設定）</span>
+          <div className="schedule-row">
+            {GROUPS.map((group) => (
+              <label key={group.id} className="audio-option">
+                <input type="checkbox" checked={settings.closedDays.offGroups.includes(group.id)}
+                  onChange={(event) => edit({
+                    closedDays: {
+                      ...settings.closedDays,
+                      offGroups: GROUPS.map((entry) => entry.id).filter((id) =>
+                        (id === group.id ? event.target.checked : settings.closedDays.offGroups.includes(id))),
+                    },
+                  })} />
+                {group.label}
+              </label>
+            ))}
+          </div>
+        </>
+      )}
       <label className="audio-option">
         <input type="checkbox" checked={settings.startMotors} onChange={(event) => edit({ startMotors: event.target.checked })} />
         每場表演啟動全部馬達（分區或全部一起依「馬達」設定），連播完後停止
@@ -327,7 +366,8 @@ export function SchedulePanel() {
         依主機（Pi）的本地時間。啟動時間內播待機效果（「風力」分頁的風流），馬達停著；表演時段內每到表演時間就啟動全部馬達、播當天的演出，
         連播設定的輪數後馬達停止、回到待機，等下一個表演時間（上一場還沒播完就到下一個表演時間時，會從頭重新開始）；
         關閉時間一到，馬達全停、勾選的燈組關閉、手動播的演出停止。
-        剛好在關閉時間的那一場照播，排程開始的演出會等它播完才關閉。排程只在狀態改變時動作，
+        剛好在關閉時間的那一場照播，排程開始的演出會等它播完才關閉。
+        休館日整天不演出、馬達停止，啟動時間內只關閉休館日勾選的燈組（例如只留洗牆燈），啟動時間外照平常關閉；下一場會跳過休館日。排程只在狀態改變時動作，
         中間手動調整的馬達、關燈、待機會保留到下一次改變；要長時間手動控制請先停用排程。
         後端或 Pi 重新啟動後，燈光與演出依當時時間自動套用，但馬達要先在這裡確認一次才會由排程啟動。
       </p>
