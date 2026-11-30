@@ -9,7 +9,11 @@ const COMPASS = ['+x（沿長牆）', '', '+y（往後牆）', '', '−x', '', '
  * Preview wind for the wind-effect prototype (frontend only): target speed, direction, smoothing and gustiness, with
  * the smoothed values the effect is actually using.
  */
-export function WindPreviewPanel({ backend = false }: { backend?: boolean }) {
+export function WindPreviewPanel({ backend = false, fallback = false }: {
+  backend?: boolean
+  /** 來源選 Open-Meteo：測試風只在沒資料時使用。 / Open-Meteo chosen: the test wind is only the fallback. */
+  fallback?: boolean
+}) {
   const [, refresh] = useReducer((value: number) => value + 1, 0)
   useEffect(() => subscribeWindPreview(refresh), [])
   // 平滑值會自己變，每 250 ms 更新顯示。 / The smoothed values drift on their own: refresh the readout.
@@ -22,7 +26,7 @@ export function WindPreviewPanel({ backend = false }: { backend?: boolean }) {
   const arrow = live.flowDeg
   return (
     <div className="color-controls wind-preview">
-      <span className="control-label">{backend ? '測試風（送到後端，風速計接上前的風力來源）' : '預覽風力（只在前端模擬）'}</span>
+      <span className="control-label">{backend ? (fallback ? '測試風（Open-Meteo 沒有資料時使用；平滑、擾動兩種來源共用）' : '測試風（送到後端，目前的風力來源）') : '預覽風力（只在前端模擬）'}</span>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <svg width="56" height="56" viewBox="-28 -28 56 56" aria-label={`風往 ${arrow.toFixed(0)}°`}>
           <circle r="26" fill="none" stroke="currentColor" strokeOpacity="0.3" />

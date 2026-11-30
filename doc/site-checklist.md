@@ -55,6 +55,8 @@
 - [ ] `config.toml`：多網卡時設 `artnet.source_ip`
 - [ ] 「現場 › 總覽」沒有「Art-Net 暫停」（有的話：eth0 沒接上或位址不是 `source_ip`；`ip -br addr show eth0`）
 - [ ] 「現場 › 設備」全部在線（離線的先查電源與交換器；服務 log 記有每次上線／離線的時間）
+- [ ] **風力來源**：`config.toml` 的 `[wind]` 填美術館座標 `latitude = 24.952556`、`longitude = 121.356978`；「環境 › 風力」選 Open-Meteo，顯示「使用 Open-Meteo」與資料時間（Pi 要能從 wlan0 上網）
+- [ ] **場地方位**：用 Google 地圖衛星圖量長牆從 x 小往 x 大（+x）的真北方位角，填到「環境 › 風力」的「場地 +x 方位角」；有風時對照現場風向，流動方向相反或左右顛倒就回報（layout 的 y 軸可能是鏡像）
 - [ ] `sudo systemctl start tph-art-museum`；`journalctl -u tph-art-museum -f`
 - [ ] 60 秒後 `output:` 行：**0 skipped**，`max` 低於 25 ms（播放最慢的效果「輪盤收束」與轉場時再看一次）
 - [ ] 控制頁面全場 3D：24 台轉燈、37 顆球燈、15 根燈桿位置正確

@@ -6,6 +6,7 @@ import { WIND_FLOW_COLORS } from '../wind/windPreview'
 import { GradientEditor } from './GradientEditor'
 import { Slider } from './Slider'
 import { WindPreviewPanel } from './WindPreviewPanel'
+import { WindSourcePanel, type WindSourceControl } from './WindSourcePanel'
 
 export type WindGroup = 'spinner' | 'ball' | 'wash'
 export type WindPresets = { spinner: EffectPreset; ball: FixturePreset; wash: FixturePreset }
@@ -23,6 +24,8 @@ type WindPanelProps = {
   backend: boolean
   presets: WindPresets
   onPreset: <G extends WindGroup>(group: G, preset: WindPresets[G]) => void
+  /** 後端控制：風力來源與校正（null = 模擬或舊後端）。 / Backend control: wind source (null = simulation). */
+  source?: WindSourceControl | null
 }
 
 /**
@@ -30,7 +33,7 @@ type WindPanelProps = {
  * The wind tab: standby toggle, preview wind and the wind-flow (standby effect) settings of spinners and balls.
  * wind-flow is only set up here, not in the ordinary effect lists.
  */
-export function WindPanel({ standby, onStandby, backend, presets, onPreset }: WindPanelProps) {
+export function WindPanel({ standby, onStandby, backend, presets, onPreset, source = null }: WindPanelProps) {
   const [group, setGroup] = useState<WindGroup>('spinner')
   const preset = presets[group]
   const parameters = group === 'spinner' ? getEffectManifest('wind-flow').parameters : getFixtureManifest('wind-flow').parameters
@@ -59,7 +62,8 @@ export function WindPanel({ standby, onStandby, backend, presets, onPreset }: Wi
             : '待機時轉燈、球燈改播風流，不管單一效果、串接或演出；洗牆燈照原本的播放。下面的設定隨時可以改，待機中會立即看到。這裡是模擬用的設定，和後端的分開。'}
         </p>
       </div>
-      <WindPreviewPanel backend={backend} />
+      {source && <WindSourcePanel {...source} />}
+      <WindPreviewPanel backend={backend} fallback={source?.wind.source === 'openmeteo'} />
       {/* 現場測試：讀一次風速計（只在後端控制）。 / On-site test: read the anemometer once (backend control only). */}
       {backend && <AnemometerProbePanel />}
       <div className="segmented-control group-switch" aria-label="風流設定的群組">

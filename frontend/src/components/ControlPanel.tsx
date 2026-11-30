@@ -31,6 +31,7 @@ import { FixtureEditor, GROUP_LABELS, type FixtureGroup } from './FixtureEditor'
 import { FixtureTestPanel, type FixtureSelection } from './FixtureTestPanel'
 import { CATEGORY_LABELS, WeatherPanel } from './WeatherPanel'
 import { WindPanel, type WindGroup, type WindPresets } from './WindPanel'
+import type { WindSourceControl } from './WindSourcePanel'
 import { DevicePanel, devicesSummary, useBackendDevices } from './DevicePanel'
 import type { BackendDevices } from '../backendApi'
 import type { SimulationSettings } from '../simulation/model'
@@ -75,6 +76,8 @@ type ControlPanelProps = {
   onStandby: ((standby: boolean) => void) | null
   windPresets: WindPresets
   onWindPreset: <G extends WindGroup>(group: G, preset: WindPresets[G]) => void
+  /** 後端控制：風力來源（Open-Meteo／測試風）與校正。 / Backend control: the wind source and its calibration. */
+  windSource: WindSourceControl | null
   settings: SimulationSettings
   weather: WeatherState | null
   onWeather: (weather: WeatherState) => void
@@ -518,6 +521,7 @@ export function ControlPanel({
   onStandby,
   windPresets,
   onWindPreset,
+  windSource,
   weather,
   onWeather,
   effectPreset,
@@ -1008,7 +1012,7 @@ export function ControlPanel({
         )}
 
         {shownSub === 'weather' && weather && <WeatherPanel weather={weather} onWeather={onWeather} />}
-        {shownSub === 'wind' && <WindPanel standby={standby} onStandby={onStandby} backend={controlMode === 'backend'} presets={windPresets} onPreset={onWindPreset} />}
+        {shownSub === 'wind' && <WindPanel standby={standby} onStandby={onStandby} backend={controlMode === 'backend'} presets={windPresets} onPreset={onWindPreset} source={windSource} />}
 
         {shownSub === 'overview' && liveOverview}
         {shownSub === 'devices' && (connected ? <DevicePanel devices={devices} error={devicesError} /> : notConnected)}

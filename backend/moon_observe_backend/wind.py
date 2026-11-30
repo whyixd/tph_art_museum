@@ -7,12 +7,17 @@ The effect advances by wall time, independent of the playback frame. It matches 
 (``frontend/src/wind/windPreview.ts``) in behaviour, not value for value: the sparkles are random and each side
 keeps its own clock.
 
-Until the anemometer is read (M16a), the wind is the *test wind* set from the page (speed, direction, smoothing,
-gustiness).
+The wind comes from one of two sources, chosen on the page: *Open-Meteo* (``OpenMeteoWind``: the modelled 10 m wind
+at ``[wind]`` latitude / longitude, fetched every ``openmeteo_minutes``, scaled by ``openmeteoScale`` and turned from
+"blowing from, true north" into a site direction with ``northDeg``) or the *test wind* set from the page. Open-Meteo
+data older than an hour (or none yet) falls back to the test wind. Smoothing and gustiness of the test wind apply to
+both. The anemometer is not read yet (M16a).
 
 待機的風流：柔和的亮帶沿風吹往的方向流過全場，風越大越快；風速達到亮點門檻時，另有一道隨機亮點帶沿風向掃過
 （開始時鎖定風向、一定掃到底、風越大掃得越快）。顏色依（較慢平滑的）風速在漸層上取。依實際時間推進，不看播放影格。
-行為同前端原型，但不逐值相同（亮點是隨機的、兩邊各有時鐘）。風速計接上（M16a）之前，風力是頁面設定的「測試風」。
+行為同前端原型，但不逐值相同（亮點是隨機的、兩邊各有時鐘）。風力來源在頁面上選：Open-Meteo（[wind] 座標的 10 m 模型風，
+每 openmeteo_minutes 分鐘抓一次，乘上換算係數，再依場地 +x 的方位角換成場地方向）或「測試風」；Open-Meteo 超過一小時沒有
+新資料（或還沒抓到）時改用測試風。平滑時間與陣風擾動兩種來源共用。風速計還沒接進來（M16a）。
 """
 
 from __future__ import annotations
@@ -23,9 +28,12 @@ import math
 import os
 from pathlib import Path
 import tempfile
-from threading import Lock
+import sys
+from threading import Event, Lock, Thread
 import time
 from typing import Any, Callable, Mapping, Sequence
+from urllib.parse import urlencode
+from urllib.request import urlopen
 
 from .effects import hash01
 
@@ -74,6 +82,13 @@ DEFAULT_COLORS: tuple[Rgb, ...] = (
 )
 DEFAULT_TARGET = {"speedMs": 3.0, "flowDeg": 0.0, "smoothingSeconds": 2.0, "gustiness": 0.0}
 _TARGET_RANGES = {"speedMs": (0, 30), "flowDeg": (0, 360), "smoothingSeconds": (0, 60), "gustiness": (0, 0.6)}
+SOURCES = ("openmeteo", "test")
+# northDeg：場地 +x（沿長牆）的真北方位角（順時針）；openmeteoScale：Open-Meteo 10 m 模型風速 → 現場風速的倍率。
+# northDeg: true bearing (clockwise) of the site's +x (along the long wall); openmeteoScale: Open-Meteo's 10 m model
+# speed to the speed on site.
+DEFAULT_CALIBRATION = {"northDeg": 0.0, "openmeteoScale": 0.7}
+_CALIBRATION_RANGES = {"northDeg": (0, 360), "openmeteoScale": (0.1, 2)}
+OPENMETEO_STALE_SECONDS = 3600.0
 
 
 def _number(value: Any, name: str, low: float, high: float) -> float:
@@ -125,6 +140,120 @@ def validate_target(raw: Any) -> dict[str, float]:
     target = {key: _number(raw[key], f"wind target {key}", low, high) for key, (low, high) in _TARGET_RANGES.items()}
     target["flowDeg"] %= 360
     return target
+
+
+def validate_calibration(raw: Any) -> dict[str, float]:
+    if not isinstance(raw, dict) or set(raw) != set(_CALIBRATION_RANGES):
+        raise ValueError("wind calibration requires northDeg and openmeteoScale")
+    calibration = {key: _number(raw[key], f"wind calibration {key}", low, high)
+                   for key, (low, high) in _CALIBRATION_RANGES.items()}
+    calibration["northDeg"] %= 360
+    return calibration
+
+
+def flow_from(from_deg: float, north_deg: float) -> float:
+    """Site direction the wind blows toward (0° = +x, 90° = +y, counter-clockwise in the plan view with +y up) from
+    the meteorological direction it blows *from* (true bearing, clockwise from north) and +x's true bearing."""
+    return (north_deg - (from_deg + 180)) % 360
+
+
+def fetch_wind(latitude: float, longitude: float) -> dict[str, Any]:
+    query = urlencode({
+        "latitude": latitude, "longitude": longitude,
+        "current": "wind_speed_10m,wind_direction_10m,wind_gusts_10m",
+        # 預設是 km/h。 / The default unit is km/h.
+        "wind_speed_unit": "ms",
+        "timezone": "auto",
+    })
+    with urlopen(f"https://api.open-meteo.com/v1/forecast?{query}", timeout=8) as response:
+        return json.load(response)["current"]
+
+
+class OpenMeteoWind:
+    """Current wind at one place from Open-Meteo, fetched in a background thread every ``interval_minutes``.
+
+    A failed fetch keeps the last data; ``current`` drops data older than ``OPENMETEO_STALE_SECONDS``. The model value
+    is for 10 m above ground on a grid of a few km and changes about every 15 minutes."""
+
+    def __init__(
+        self, latitude: float, longitude: float, interval_minutes: float = 10, *,
+        fetch: Callable[[float, float], Mapping[str, Any]] = fetch_wind,
+        clock: Callable[[], float] = time.monotonic,
+        wall: Callable[[], float] = time.time,
+        log: Callable[[str], None] | None = None,
+    ) -> None:
+        self.latitude = latitude
+        self.longitude = longitude
+        self.interval = interval_minutes * 60
+        self.fetch = fetch
+        self.clock = clock
+        self.wall = wall
+        self.log = log or (lambda line: print(line, file=sys.stderr, flush=True))
+        self.lock = Lock()
+        self._data: dict[str, Any] | None = None
+        self._fetched_clock: float | None = None
+        self._error: str | None = None
+        self._stop = Event()
+        self._thread: Thread | None = None
+
+    def refresh(self) -> None:
+        try:
+            current = self.fetch(self.latitude, self.longitude)
+            speed, direction, gust = (current["wind_speed_10m"], current["wind_direction_10m"],
+                                      current.get("wind_gusts_10m"))
+            if (type(speed) not in (int, float) or not 0 <= speed <= 100
+                    or type(direction) not in (int, float) or not 0 <= direction <= 360
+                    or (gust is not None and (type(gust) not in (int, float) or not 0 <= gust <= 150))):
+                raise ValueError(f"invalid wind response: {speed!r}, {direction!r}, {gust!r}")
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            # json.JSONDecodeError is a ValueError.
+            with self.lock:
+                first = self._error is None
+                self._error = str(error) or type(error).__name__
+            if first:
+                self.log(f"wind: Open-Meteo fetch failed: {error}")
+            return
+        with self.lock:
+            recovered = self._error is not None or self._data is None
+            self._data = {"speedMs": float(speed), "fromDeg": float(direction) % 360,
+                          "gustMs": None if gust is None else float(gust),
+                          "observedAt": current.get("time"), "fetchedAt": self.wall()}
+            self._fetched_clock = self.clock()
+            self._error = None
+        if recovered:
+            self.log(f"wind: Open-Meteo {float(speed):.1f} m/s from {float(direction):.0f}°")
+
+    def current(self) -> tuple[float, float] | None:
+        """(speed m/s, from-bearing °) of fresh data, else None. Called every output frame: no copying."""
+        with self.lock:
+            if self._data is None or self._fetched_clock is None or self.clock() - self._fetched_clock > OPENMETEO_STALE_SECONDS:
+                return None
+            return self._data["speedMs"], self._data["fromDeg"]
+
+    def snapshot(self) -> dict[str, Any]:
+        with self.lock:
+            data = dict(self._data) if self._data is not None else {
+                "speedMs": None, "fromDeg": None, "gustMs": None, "observedAt": None, "fetchedAt": None}
+            fresh = self._fetched_clock is not None and self.clock() - self._fetched_clock <= OPENMETEO_STALE_SECONDS
+            return {**data, "fresh": fresh, "error": self._error, "latitude": self.latitude,
+                    "longitude": self.longitude, "intervalMinutes": self.interval / 60}
+
+    def start(self) -> None:
+        if self._thread is not None:
+            return
+
+        def poll() -> None:
+            while not self._stop.is_set():
+                self.refresh()
+                self._stop.wait(self.interval)
+
+        self._thread = Thread(target=poll, name="openmeteo-wind", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=9)
 
 
 def wind_strength(speed_ms: float, p: Mapping[str, float]) -> float:
@@ -283,16 +412,23 @@ class WindFrame:
 
 
 class WindStandby:
-    """Standby switch, wind-flow presets and the test wind; ``frame`` is called by the output loop every frame."""
+    """Standby switch, wind-flow presets, the wind source and the test wind; ``frame`` is called by the output loop
+    every frame."""
 
-    def __init__(self, path: str | Path | None = None, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(self, path: str | Path | None = None, clock: Callable[[], float] = time.monotonic,
+                 openmeteo: OpenMeteoWind | None = None, log: Callable[[str], None] | None = None) -> None:
         self.path = Path(path) if path is not None else None
         self.clock = clock
+        self.openmeteo = openmeteo
+        self.log = log or (lambda line: print(line, file=sys.stderr, flush=True))
         self.lock = Lock()
         # Memory only: the backend starts out of standby.
         self.enabled = False
         self.presets = {group: default_preset(group) for group in GROUPS}
         self.target = dict(DEFAULT_TARGET)
+        # 有 Open-Meteo 時預設用它。 / Open-Meteo by default when it is set up.
+        self.source = "openmeteo" if openmeteo is not None else "test"
+        self.calibration = dict(DEFAULT_CALIBRATION)
         self.warning: str | None = None
         if self.path is not None and self.path.exists():
             try:
@@ -300,9 +436,10 @@ class WindStandby:
             except (OSError, ValueError) as error:
                 # A broken file must not stop the lights: defaults, and the page shows the warning.
                 self.warning = f"wind settings ignored ({self.path.name}): {error}"
-        self.speed = self.target["speedMs"]
-        self.color_speed = self.target["speedMs"]
-        self.flow_deg = self.target["flowDeg"]
+        effective, self.using = self._effective_unlocked()
+        self.speed = effective["speedMs"]
+        self.color_speed = effective["speedMs"]
+        self.flow_deg = effective["flowDeg"]
         self.last_tick: float | None = None
         self.timings: dict[tuple[float, ...], _Timing] = {}
 
@@ -311,11 +448,19 @@ class WindStandby:
             raise ValueError("unsupported schemaVersion")
         self.presets = {group: validate_preset(group, raw["presets"][group]) for group in GROUPS}
         self.target = validate_target(raw["target"])
+        # rc.22 以前的檔案沒有來源與校正。 / Files up to rc.22 have no source or calibration.
+        if "source" in raw:
+            if raw["source"] not in SOURCES:
+                raise ValueError("source must be openmeteo or test")
+            self.source = raw["source"]
+        if "calibration" in raw:
+            self.calibration = validate_calibration(raw["calibration"])
 
     def _save_unlocked(self) -> None:
         if self.path is None:
             return
-        document = {"schemaVersion": WIND_SCHEMA_VERSION, "presets": self.presets, "target": self.target}
+        document = {"schemaVersion": WIND_SCHEMA_VERSION, "presets": self.presets, "target": self.target,
+                    "source": self.source, "calibration": self.calibration}
         encoded = (json.dumps(document, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
         temporary: str | None = None
         try:
@@ -334,11 +479,35 @@ class WindStandby:
                 except OSError:
                     pass
 
+    def _effective_unlocked(self) -> tuple[dict[str, float], str]:
+        """The target the wind follows and where it comes from: Open-Meteo (fresh data) or the test wind."""
+        current = self.openmeteo.current() if self.source == "openmeteo" and self.openmeteo is not None else None
+        if current is None:
+            return self.target, "test"
+        speed, from_deg = current
+        return {**self.target, "speedMs": speed * self.calibration["openmeteoScale"],
+                "flowDeg": flow_from(from_deg, self.calibration["northDeg"])}, "openmeteo"
+
     def _state_unlocked(self) -> dict[str, Any]:
+        effective, using = self._effective_unlocked()
+        openmeteo = None
+        if self.openmeteo is not None:
+            openmeteo = self.openmeteo.snapshot()
+            known = openmeteo["speedMs"] is not None
+            # 換算後的值（照目前的校正）。 / Converted with the current calibration.
+            openmeteo["scaledSpeedMs"] = openmeteo["speedMs"] * self.calibration["openmeteoScale"] if known else None
+            openmeteo["flowDeg"] = flow_from(openmeteo["fromDeg"], self.calibration["northDeg"]) if known else None
         return {
             "standby": self.enabled,
             "presets": copy.deepcopy(self.presets),
             "target": dict(self.target),
+            # 選擇的來源與實際使用的（Open-Meteo 沒有新資料時用測試風）。 / Chosen source and the one in use.
+            "source": self.source,
+            "using": using,
+            # 風力跟隨的目標（平滑前）。 / The target the wind follows (before smoothing).
+            "effective": dict(effective),
+            "calibration": dict(self.calibration),
+            "openmeteo": openmeteo,
             # What the effect is using now (smoothed).
             "wind": {"speedMs": self.speed, "colorSpeedMs": self.color_speed, "flowDeg": self.flow_deg},
             "warning": self.warning,
@@ -382,12 +551,32 @@ class WindStandby:
             self._save_unlocked()
             return self._state_unlocked()
 
+    def set_source(self, raw: Any) -> dict[str, Any]:
+        if not isinstance(raw, dict) or set(raw) != {"source"} or raw["source"] not in SOURCES:
+            raise ValueError("wind source must be {\"source\": \"openmeteo\"|\"test\"}")
+        if raw["source"] == "openmeteo" and self.openmeteo is None:
+            raise ValueError("Open-Meteo wind needs [wind] latitude / longitude (or [weather]) in config.toml")
+        with self.lock:
+            self.source = raw["source"]
+            self._save_unlocked()
+            return self._state_unlocked()
+
+    def apply_calibration(self, raw: Any) -> dict[str, Any]:
+        calibration = validate_calibration(raw)
+        with self.lock:
+            self.calibration = calibration
+            self._save_unlocked()
+            return self._state_unlocked()
+
     def _tick_unlocked(self) -> float:
         """Advance the smoothed wind; returns the elapsed seconds (at most 0.25 after a gap)."""
         now = self.clock()
         elapsed = 0.0 if self.last_tick is None else min(max(0.0, now - self.last_tick), 0.25)
         self.last_tick = now
-        target = self.target
+        target, using = self._effective_unlocked()
+        if using != self.using:
+            self.log(f"wind: source {self.using} -> {using}")
+            self.using = using
         instant = max(0.0, target["speedMs"] * (1 + target["gustiness"] * _fluctuation(now)))
         tau = target["smoothingSeconds"]
         if tau <= 0:

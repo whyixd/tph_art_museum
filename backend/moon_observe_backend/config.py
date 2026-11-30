@@ -21,6 +21,8 @@ MAX_UNIVERSES_PER_TARGET = 8
 # [hardware]、[motor] 整段或個別欄位都可省略；預設值與參考系統逐 byte 相同。
 # Both sections and each of their fields are optional; the defaults reproduce the reference payload.
 DEFAULT_HARDWARE = {"color_order": "RGB", "brightness": 1.0, "channels_per_universe": 510, "pixel_rotation": 0}
+# [wind]：風速計（測試讀取）與 Open-Meteo 風的座標。 / The anemometer (test read) and the Open-Meteo wind location.
+WIND_FIELDS = ("port", "baudrate", "address", "timeout_seconds", "latitude", "longitude", "openmeteo_minutes")
 
 
 def _ipv4(value: Any, name: str) -> str:
@@ -477,12 +479,30 @@ def load_config(path: str | Path) -> tuple[dict[str, Any], dict[str, Any]]:
         }
 
     wind = None
+    # Open-Meteo 的風（待機風流的風力來源）：[wind] 的 latitude／longitude，沒有就用 [weather] 的座標；都沒有就不抓。
+    # Open-Meteo wind (a wind source of standby wind-flow): [wind] latitude / longitude, else [weather]'s; else none.
+    wind_openmeteo = None
+    if weather is not None:
+        wind_openmeteo = {"latitude": weather["latitude"], "longitude": weather["longitude"], "interval_minutes": 10}
     if "wind" in raw:
         # 風速計（RS485 Modbus，經 LoRa DTU）。目前只用在「風力」分頁的測試讀取。
         # The anemometer (RS485 Modbus through the LoRa DTU); for now only the wind tab's test read uses it.
         entry = raw["wind"]
-        if not isinstance(entry, dict) or set(entry) - {"port", "baudrate", "address", "timeout_seconds"}:
-            raise ValueError("unknown wind config field (port, baudrate, address, timeout_seconds)")
+        if not isinstance(entry, dict) or set(entry) - set(WIND_FIELDS):
+            raise ValueError(f"unknown wind config field ({', '.join(WIND_FIELDS)})")
+        if ("latitude" in entry) != ("longitude" in entry):
+            raise ValueError("wind.latitude and wind.longitude go together")
+        if "latitude" in entry:
+            wind_openmeteo = {
+                "latitude": _coordinate(entry["latitude"], "wind.latitude", -90, 90),
+                "longitude": _coordinate(entry["longitude"], "wind.longitude", -180, 180),
+                "interval_minutes": 10,
+            }
+        if wind_openmeteo is not None:
+            wind_openmeteo["interval_minutes"] = _integer(
+                entry.get("openmeteo_minutes", 10), "wind.openmeteo_minutes", 5, 120)
+        elif "openmeteo_minutes" in entry:
+            raise ValueError("wind.openmeteo_minutes needs wind.latitude / longitude (or [weather])")
         port = entry.get("port", "")
         if not isinstance(port, str) or len(port) > 200:
             raise ValueError("wind.port must be a serial device path")
@@ -519,6 +539,7 @@ def load_config(path: str | Path) -> tuple[dict[str, Any], dict[str, Any]]:
         "weather": weather,
         "audio": audio,
         "wind": wind,
+        "wind_openmeteo": wind_openmeteo,
         "fps": fps,
         "rpm": rpm,
         "pixels": pixels,

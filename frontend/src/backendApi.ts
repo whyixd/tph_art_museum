@@ -621,9 +621,40 @@ export type BackendWind = {
   standby: boolean
   presets: BackendWindPresets
   target: BackendWindTarget
+  /** 選擇的風力來源與實際使用的（rc.22 以前沒有）。 / Chosen and used wind source (absent up to rc.22). */
+  source?: BackendWindSource
+  using?: BackendWindSource
+  /** 風力跟隨的目標（平滑前）。 / The target the wind follows, before smoothing. */
+  effective?: BackendWindTarget
+  calibration?: BackendWindCalibration
+  /** null：config.toml 沒有座標，沒有 Open-Meteo。 / null: no coordinates in config.toml, no Open-Meteo. */
+  openmeteo?: BackendOpenMeteoWind | null
   /** 後端目前使用的（平滑後）風力。 / The smoothed wind the backend is using. */
   wind: { speedMs: number; colorSpeedMs: number; flowDeg: number }
   warning: string | null
+}
+export type BackendWindSource = 'openmeteo' | 'test'
+/** northDeg：場地 +x 的真北方位角；openmeteoScale：模型風速的倍率。 / +x's true bearing; the model speed factor. */
+export type BackendWindCalibration = { northDeg: number; openmeteoScale: number }
+export type BackendOpenMeteoWind = {
+  latitude: number
+  longitude: number
+  intervalMinutes: number
+  /** 10 m 模型風速（m/s，未換算）；還沒抓到時為 null。 / 10 m model speed, unscaled; null before the first fetch. */
+  speedMs: number | null
+  /** 風吹來的方向（真北方位）。 / Where the wind blows from (true bearing). */
+  fromDeg: number | null
+  gustMs: number | null
+  /** 換算後（乘上倍率、轉成場地方向）。 / Converted (scaled, turned to the site). */
+  scaledSpeedMs: number | null
+  flowDeg: number | null
+  /** Open-Meteo 的觀測時間（當地時間 ISO，無時區）。 / Observation time, local ISO without zone. */
+  observedAt: string | null
+  /** 抓到的時間（epoch 秒）。 / When it was fetched (epoch seconds). */
+  fetchedAt: number | null
+  /** 一小時內抓到的才算。 / Fetched within the hour. */
+  fresh: boolean
+  error: string | null
 }
 
 /** 舊後端沒有 /api/wind：回傳 null。 / null on backends without /api/wind. */
@@ -644,6 +675,8 @@ async function putWind(path: string, body: unknown): Promise<BackendWind> {
 export const setBackendStandby = (enabled: boolean) => putWind('/api/wind/standby', { enabled })
 export const setBackendWindPresets = (presets: BackendWindPresets) => putWind('/api/wind/presets', presets)
 export const setBackendWindTarget = (target: BackendWindTarget) => putWind('/api/wind/target', target)
+export const setBackendWindSource = (source: BackendWindSource) => putWind('/api/wind/source', { source })
+export const setBackendWindCalibration = (calibration: BackendWindCalibration) => putWind('/api/wind/calibration', calibration)
 
 /** 風速計測試讀取的設定。 / Anemometer test read settings. */
 export type AnemometerProbeRequest = { port: string; baudrate: number; address: number; timeoutSeconds: number }

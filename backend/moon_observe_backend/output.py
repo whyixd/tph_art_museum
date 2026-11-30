@@ -33,7 +33,7 @@ from .playback import PlaybackMonitor
 from .motor import DEFAULT_RESTART_DELAY_SECONDS, DEFAULT_START_INTERVAL_SECONDS, MotorGate
 from .unit_colors import FixtureColorStore, UnitColorStore
 from .weather import WeatherStore
-from .wind import STANDBY_GROUPS, WindStandby
+from .wind import STANDBY_GROUPS, OpenMeteoWind, WindStandby
 from .devices import DeviceMonitor, devices_from_patch
 
 SINGLE_ROUND_SECONDS = 60  # A single effect "round" for weather visits: at least this long.
@@ -600,7 +600,11 @@ def main(argv: list[str] | None = None) -> int:
                                fps=config["fps"], pixels=config["pixels"])
         show_player = ShowPlayer(show_store, audio_player, config["fps"])
         # 待機的風流設定與測試風，存在 preset 旁（wind-standby.json）。 / Standby wind-flow settings beside the preset.
-        wind_standby = WindStandby(sequence_path.parent / "wind-standby.json")
+        # Open-Meteo 的風（待機風流的風力來源之一）。 / Open-Meteo wind, one of the standby wind sources.
+        located = config.get("wind_openmeteo")
+        openmeteo_wind = None if located is None else OpenMeteoWind(
+            located["latitude"], located["longitude"], located["interval_minutes"])
+        wind_standby = WindStandby(sequence_path.parent / "wind-standby.json", openmeteo=openmeteo_wind)
         if wind_standby.warning:
             print(f"warning: {wind_standby.warning}", file=sys.stderr, flush=True)
         def show_state() -> Mapping[str, Any]:
@@ -637,6 +641,8 @@ def main(argv: list[str] | None = None) -> int:
                 weather_store.start()
             scheduler.start()
             device_monitor.start()
+            if openmeteo_wind is not None:
+                openmeteo_wind.start()
             try:
                 if args.api_only:
                     print(f"{service_label} listening on {args.api_host}:{args.api_port}; Art-Net output is disabled. Ctrl+C to stop.", flush=True)
@@ -669,6 +675,8 @@ def main(argv: list[str] | None = None) -> int:
                     worker.join(timeout=2)
             finally:
                 device_monitor.stop()
+                if openmeteo_wind is not None:
+                    openmeteo_wind.stop()
                 scheduler.stop()
                 show_player.stop()
                 audio_player.stop()

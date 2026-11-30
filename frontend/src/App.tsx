@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { applyBackendPreset, getBackendPatch, getBackendPlayback, getBackendSequence, getBackendState, getBackendWind, getWeatherState, restartBackendPlayback, saveBackendSequence, setBackendBlackout, setBackendMasterLevel, setBackendMotor, setBackendMotorStagger, setBackendStandby, setBackendWindPresets, setBackendWindTarget, type BackendPatch, type BackendWind, type BackendWindPresets, type BlackoutGroup, type BackendPlayback, type BackendState, type WeatherState } from './backendApi'
+import { applyBackendPreset, getBackendPatch, getBackendPlayback, getBackendSequence, getBackendState, getBackendWind, getWeatherState, restartBackendPlayback, saveBackendSequence, setBackendBlackout, setBackendMasterLevel, setBackendMotor, setBackendMotorStagger, setBackendStandby, setBackendWindCalibration, setBackendWindPresets, setBackendWindSource, setBackendWindTarget, type BackendPatch, type BackendWind, type BackendWindCalibration, type BackendWindPresets, type BackendWindSource, type BlackoutGroup, type BackendPlayback, type BackendState, type WeatherState } from './backendApi'
 import { ControlPanel, type EditGroup } from './components/ControlPanel'
 import type { WindGroup, WindPresets } from './components/WindPanel'
-import { getWindTarget, setWindTarget, subscribeWindPreview } from './wind/windPreview'
+import { getWindTarget, setWindDriver, setWindTarget, subscribeWindPreview } from './wind/windPreview'
 import type { FixtureGroup } from './components/FixtureEditor'
 import { createDefaultFixturePreset, type FixturePreset } from './fixtures'
 import { EXAMPLE_LAYOUT, siteLayout, type LayoutDocument, type LayoutPosition } from './site/layout'
@@ -496,6 +496,8 @@ export function App() {
   const sentTarget = useRef('')
   const adoptWind = useCallback((wind: BackendWind | null) => {
     setBackendWind(wind)
+    // 後端用 Open-Meteo 時，鏡像跟後端實際的目標風。 / With Open-Meteo the mirror follows the backend's effective wind.
+    setWindDriver(wind?.using === 'openmeteo' && wind.effective ? wind.effective : null)
     if (wind) {
       // 本機的預覽風力跟後端的測試風一致（鏡像用）；記下來，避免又送回去。 / Mirror the backend's test wind locally.
       sentTarget.current = JSON.stringify(wind.target)
@@ -503,10 +505,26 @@ export function App() {
     }
   }, [])
   useEffect(() => {
-    if (controlMode !== 'backend') { setBackendWind(null); return }
+    if (controlMode !== 'backend') { setBackendWind(null); setWindDriver(null); return }
     const request = ++windRequest.current
     void getBackendWind().then((wind) => { if (request === windRequest.current) adoptWind(wind) }).catch(() => undefined)
   }, [controlMode, backendRefresh, adoptWind])
+  // Open-Meteo 的風會自己變：每 30 秒更新來源與風力（不動手上的風流設定與測試風）。
+  // The Open-Meteo wind changes on its own: refresh the source and wind every 30 s (not the presets or test wind).
+  useEffect(() => {
+    if (controlMode !== 'backend') return undefined
+    const timer = window.setInterval(() => {
+      void getBackendWind().then((wind) => {
+        if (!wind) return
+        setWindDriver(wind.using === 'openmeteo' && wind.effective ? wind.effective : null)
+        setBackendWind((current) => current && {
+          ...current, source: wind.source, using: wind.using, effective: wind.effective,
+          calibration: wind.calibration, openmeteo: wind.openmeteo, wind: wind.wind,
+        })
+      }).catch(() => undefined)
+    }, 30_000)
+    return () => window.clearInterval(timer)
+  }, [controlMode])
   const sendWind = useCallback(async (send: () => Promise<BackendWind>, message: string) => {
     const request = ++windRequest.current
     try {
@@ -531,6 +549,12 @@ export function App() {
     setBackendWind({ ...backendWindRef.current, presets: toBackendWind(next) })
     void sendWind(() => setBackendWindPresets(toBackendWind(next)), '風流設定送出失敗')
   }, [controlMode, sendWind])
+  const changeWindSource = useCallback((source: BackendWindSource) => {
+    void sendWind(() => setBackendWindSource(source), '風力來源送出失敗')
+  }, [sendWind])
+  const changeWindCalibration = useCallback((calibration: BackendWindCalibration) => {
+    void sendWind(() => setBackendWindCalibration(calibration), '風向校正送出失敗')
+  }, [sendWind])
   // 後端控制時，「測試風」面板的變更送到後端。 / In backend control the test-wind panel writes to the backend.
   useEffect(() => {
     if (controlMode !== 'backend') return undefined
@@ -909,6 +933,7 @@ export function App() {
           onStandby={inBackend && !backendWind ? null : changeStandby}
           windPresets={shownWindPresets}
           onWindPreset={changeWindPreset}
+          windSource={inBackend && backendWind ? { wind: backendWind, onSource: changeWindSource, onCalibration: changeWindCalibration } : null}
           settings={settings}
           weather={weather}
           onWeather={setWeather}

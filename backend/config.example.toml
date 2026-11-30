@@ -446,12 +446,22 @@ calibration = "audio-calibration.json"
 # latitude = 35.6762
 # longitude = 139.6503
 
-# 風速計（RS485 Modbus，經 LoRa DTU）。目前只用在「風力」分頁的「風速計測試」；整段可省略，
-# 省略時測試面板用偵測到的第一個序列埠、9600、位址 1、逾時 2 秒。只接受下面四個欄位。
-# The anemometer (RS485 Modbus through the LoRa DTU). For now only the wind tab's test read uses it; the
-# section is optional (then the first detected port, 9600, address 1, 2 s). Only these four fields are accepted.
+# [wind]：風速計與 Open-Meteo 風。整段可省略。
+# - 風速計（RS485 Modbus，經 LoRa DTU）：目前只用在「環境 › 風力」的「風速計測試」；省略時測試面板用偵測到的
+#   第一個序列埠、9600、位址 1、逾時 2 秒。
+# - Open-Meteo 風（待機風流的風力來源）：latitude／longitude 是抓風的位置，省略時用 [weather] 的座標，兩者都沒有就
+#   不抓（頁面只能用測試風）。openmeteo_minutes 是抓取間隔（5–120，預設 10）。場地方位與風速倍率在頁面上校正。
+# [wind]: the anemometer and the Open-Meteo wind; the section is optional.
+# - Anemometer (RS485 Modbus through the LoRa DTU): only the wind tab's test read uses it for now; defaults to the
+#   first detected port, 9600, address 1, 2 s.
+# - Open-Meteo wind (a wind source of standby wind-flow): latitude / longitude, else [weather]'s; without either
+#   nothing is fetched (the page has only the test wind). openmeteo_minutes = fetch interval (5-120, default 10).
+#   The site bearing and speed factor are calibrated on the page.
 # [wind]
 # port = "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_B0029TYY-if00-port0"
 # baudrate = 9600
 # address = 1
 # timeout_seconds = 2.0
+# latitude = 24.952556    # 新北市美術館 / the museum
+# longitude = 121.356978
+# openmeteo_minutes = 10

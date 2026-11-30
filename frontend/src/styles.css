@@ -269,7 +269,8 @@ h2 { font-size: 1rem; font-weight: 650; }
 .device-tile.offline { color: #ffd0c8; background: #34160f; border-color: #c23b2e; }
 .device-tile.unknown { color: #8ea2b8; }
 .device-tile.selected { outline: 2px solid #65d9f8; outline-offset: 1px; }
-.device-detail {
+.device-detail,
+.wind-source-detail {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.25rem 0.7rem;
@@ -279,10 +280,10 @@ h2 { font-size: 1rem; font-weight: 650; }
   border-radius: 0.5rem;
   font-size: 0.8rem;
 }
-.device-detail dt { color: #8ea2b8; }
-.device-detail dd { margin: 0; color: #dceaf4; overflow-wrap: anywhere; }
+.device-detail dt, .wind-source-detail dt { color: #8ea2b8; }
+.device-detail dd, .wind-source-detail dd { margin: 0; color: #dceaf4; overflow-wrap: anywhere; }
 .device-detail dd.online { color: #9fd8b5; }
-.device-detail dd.offline { color: #ff9d91; font-weight: 650; }
+.device-detail dd.offline, .wind-source-detail dd.offline { color: #ff9d91; font-weight: 650; }
 .device-hint { margin-top: 0.5rem; color: #74869a; font-size: 0.78rem; }
 
 /* 3D 工具列的「模擬設定」下拉框。 / The viewport toolbar's simulation settings drop-down. */

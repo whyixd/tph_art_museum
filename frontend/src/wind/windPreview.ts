@@ -32,10 +32,15 @@ export type WindPreviewState = {
 const MAX_TURN_DEG_PER_SECOND = 3
 const CALM_DIRECTION_MS = 0.3
 
-let target: WindPreviewTarget = { speedMs: 3, flowDeg: 0, smoothingSeconds: 2, gustiness: 0 }
+let panelTarget: WindPreviewTarget = { speedMs: 3, flowDeg: 0, smoothingSeconds: 2, gustiness: 0 }
 let state: WindPreviewState = { speedMs: 3, colorSpeedMs: 3, flowDeg: 0, instantMs: 3 }
 let lastTick: number | null = null
 const listeners = new Set<() => void>()
+/**
+ * 後端用 Open-Meteo 時，鏡像跟隨後端實際的目標風（不是面板上的測試風）；null = 跟測試風。
+ * When the backend uses Open-Meteo the mirror follows the backend's effective wind, not the panel's test wind.
+ */
+let driver: WindPreviewTarget | null = null
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
 
@@ -54,6 +59,7 @@ function tick(): void {
   const t = now()
   const dt = lastTick === null ? 0 : Math.min(1, (t - lastTick) / 1000)
   lastTick = t
+  const target = driver ?? panelTarget
   const instant = Math.max(0, target.speedMs * (1 + target.gustiness * fluctuation(t / 1000)))
   const tau = target.smoothingSeconds
   const speedMs = approach(state.speedMs, instant, dt, tau)
@@ -73,12 +79,17 @@ export function getWindPreview(): WindPreviewState {
 }
 
 export function getWindTarget(): WindPreviewTarget {
-  return target
+  return panelTarget
 }
 
 export function setWindTarget(next: Partial<WindPreviewTarget>): void {
-  target = { ...target, ...next }
+  panelTarget = { ...panelTarget, ...next }
   listeners.forEach((listener) => listener())
+}
+
+/** 改跟隨外部的目標風（null = 回到面板的測試風）；不通知訂閱者。 / Follow an outside target (null = the panel's). */
+export function setWindDriver(next: WindPreviewTarget | null): void {
+  driver = next
 }
 
 export function subscribeWindPreview(listener: () => void): () => void {

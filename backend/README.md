@@ -12,6 +12,8 @@ Backend 持續將與 frontend `EffectPreset v2` 一致的效果輸出為 Art-Net
 
 **設備連線**：背景每 10 秒從 `[artnet] source_ip` 對每個轉燈 target 與 DMX node 的 IP 送一個 ICMP echo（datagram ping socket，不需要 root），連續 3 次沒回應算離線（啟動後沒回應過的第一次就算）；狀態改變寫一行 log。`GET /api/devices` 回傳 `status`（`checking`／`paused`／`disabled`／`error`）、在線與離線數，以及每台的 `online`、`rttMs`、`mac`（Linux ARP 表）、`lastSeenAt`、`changedAt`。沒設定 `source_ip` 或位址不在本機（離場）時不送任何 ping。在線只代表網路通，不代表燈條或馬達正常。前端「現場 › 設備」與狀態列顯示。
 
+**風力來源（Open-Meteo）**：`[wind]` 的 `latitude`／`longitude`（省略時用 `[weather]` 的座標）設定後，背景每 `openmeteo_minutes`（預設 10）分鐘抓一次 Open-Meteo 的 `wind_speed_10m`、`wind_direction_10m`、`wind_gusts_10m`（`wind_speed_unit=ms`），失敗沿用上一筆、超過一小時沒有新資料就改用測試風。待機風流的風力來源在「環境 › 風力」選 Open-Meteo 或測試風（`PUT /api/wind/source` `{"source":"openmeteo"|"test"}`）；風速乘上 `openmeteoScale`（預設 0.7），風向（風吹來的真北方位）依 `northDeg`（場地 +x 沿長牆的真北方位角）換成場地方向 `flowDeg = northDeg − (fromDeg + 180)`（`PUT /api/wind/calibration` `{"northDeg","openmeteoScale"}`）。兩者存在 `wind-standby.json`。平滑時間、陣風擾動沿用測試風的設定。`GET /api/wind` 多了 `source`、`using`（實際使用的來源）、`effective`（平滑前的目標風）、`calibration`、`openmeteo`（原始值、換算值、觀測與抓取時間、錯誤；沒有座標時為 null）。
+
 單色測試（前端「現場 › 測試」）：`PUT /api/test/units` 接收 `{"colors":[…],"seconds":…}`，`colors` 依 unit 順序列出 `unit_count` 個 `{"r","g","b"}`（0–1）或 `null`，被指定的燈台整條燈帶以該顏色全亮、跳過效果計算，`null` 的燈台照常播放（至少要指定一台）；`seconds` 為 1–86400 秒後自動結束，或 `null` 表示維持到 `DELETE /api/test/units`。`GET /api/test/units` 回報 `active`、`colors` 與 `remainingSeconds`（手動結束時為 `null`）。測試進行中時 `GET /api/playback` 也會附上 `unitColors`（同 `colors`），前端「後端控制」的 3D 畫面據此顯示測試顏色。測試只存在記憶體，後端重啟即結束；馬達命令照舊，底下的串接或效果與天氣造訪照常前進，結束後接回當下進度、不重播。v0.1.8（含）以前的後端沒有這個 API。
 
 ## 設定

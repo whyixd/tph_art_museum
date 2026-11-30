@@ -502,7 +502,7 @@ def make_server(
 
         def do_PUT(self) -> None:
             limits = {
-                "/api/preset": 32768, "/api/motor": 64, "/api/blackout": 64, "/api/master": 64, "/api/wind/standby": 64, "/api/wind/presets": 16384, "/api/wind/target": 256, "/api/wind/probe": 512, "/api/sequence": 262144,
+                "/api/preset": 32768, "/api/motor": 64, "/api/blackout": 64, "/api/master": 64, "/api/wind/standby": 64, "/api/wind/presets": 16384, "/api/wind/target": 256, "/api/wind/source": 64, "/api/wind/calibration": 128, "/api/wind/probe": 512, "/api/sequence": 262144,
                 "/api/schedule": 8192, "/api/schedule/confirm": 64,
                 "/api/weather/override": 256, "/api/weather/palette": 16384,
                 "/api/playback/restart": 64, "/api/weather/visit": 64, "/api/test/units": 4096,
@@ -592,6 +592,10 @@ def make_server(
                     result = wind_standby.apply_presets(raw)
                 elif self.path == "/api/wind/target":
                     result = wind_standby.apply_target(raw)
+                elif self.path == "/api/wind/source":
+                    result = wind_standby.set_source(raw)
+                elif self.path == "/api/wind/calibration":
+                    result = wind_standby.apply_calibration(raw)
                 elif self.path == "/api/wind/probe":
                     # 讀一次風速計（只讀，最多等逾時）。 / Read the anemometer once (read only, up to the timeout).
                     result = anemometer.probe(raw)
