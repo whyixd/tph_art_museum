@@ -10,6 +10,8 @@ Backend 持續將與 frontend `EffectPreset v2` 一致的效果輸出為 Art-Net
 
 **輸出統計**：輸出迴圈每 60 秒 log 一行 `output: … frames, … skipped, render … ms avg / … ms max (budget … ms)`，`GET /api/output` 回傳最近一個 60 秒區間（`--api-only` 時 `{"active":false}`）。畫面相同的轉燈（不用燈台編號的效果、沒有雨與各台錯開時，見 `effects.UNIT_INDEPENDENT_EFFECTS`）每格只渲染一次。
 
+**設備連線**：背景每 10 秒從 `[artnet] source_ip` 對每個轉燈 target 與 DMX node 的 IP 送一個 ICMP echo（datagram ping socket，不需要 root），連續 3 次沒回應算離線（啟動後沒回應過的第一次就算）；狀態改變寫一行 log。`GET /api/devices` 回傳 `status`（`checking`／`paused`／`disabled`／`error`）、在線與離線數，以及每台的 `online`、`rttMs`、`mac`（Linux ARP 表）、`lastSeenAt`、`changedAt`。沒設定 `source_ip` 或位址不在本機（離場）時不送任何 ping。在線只代表網路通，不代表燈條或馬達正常。前端「現場 › 設備」與狀態列顯示。
+
 單色測試（前端「現場 › 測試」）：`PUT /api/test/units` 接收 `{"colors":[…],"seconds":…}`，`colors` 依 unit 順序列出 `unit_count` 個 `{"r","g","b"}`（0–1）或 `null`，被指定的燈台整條燈帶以該顏色全亮、跳過效果計算，`null` 的燈台照常播放（至少要指定一台）；`seconds` 為 1–86400 秒後自動結束，或 `null` 表示維持到 `DELETE /api/test/units`。`GET /api/test/units` 回報 `active`、`colors` 與 `remainingSeconds`（手動結束時為 `null`）。測試進行中時 `GET /api/playback` 也會附上 `unitColors`（同 `colors`），前端「後端控制」的 3D 畫面據此顯示測試顏色。測試只存在記憶體，後端重啟即結束；馬達命令照舊，底下的串接或效果與天氣造訪照常前進，結束後接回當下進度、不重播。v0.1.8（含）以前的後端沒有這個 API。
 
 ## 設定

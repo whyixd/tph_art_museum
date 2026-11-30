@@ -758,3 +758,38 @@ export async function saveSchedule(settings: ScheduleSettings): Promise<Schedule
     body: JSON.stringify(settings),
   }))
 }
+
+/** 設備連線狀態（/api/devices）：後端每 10 秒從 source_ip ping 每個 IP。 / Device reachability (backend pings). */
+export type BackendDevice = {
+  ip: string
+  kind: 'spinner' | 'node'
+  name: string
+  units: number[]
+  fixtures: Partial<Record<'ball' | 'wash', number[]>>
+  /** null = 還沒檢查或暫停中。 / null = not checked yet or paused. */
+  online: boolean | null
+  rttMs: number | null
+  mac: string | null
+  lastSeenAt: number | null
+  changedAt: number | null
+}
+
+export type BackendDevices = {
+  /** disabled：沒設定 source_ip；paused：source_ip 不在本機（離場）；error：無法 ping。 */
+  status: 'disabled' | 'starting' | 'checking' | 'paused' | 'error'
+  message: string | null
+  sourceIp: string | null
+  intervalSeconds: number
+  checkedAt: number | null
+  online: number
+  offline: number
+  total: number
+  devices: BackendDevice[]
+}
+
+/** 舊後端沒有這個端點時回傳 null。 / null on backends without the endpoint. */
+export async function getBackendDevices(): Promise<BackendDevices | null> {
+  const response = await fetch('/api/devices', { cache: 'no-store' })
+  if (response.status === 404) return null
+  return readState<BackendDevices>(response)
+}

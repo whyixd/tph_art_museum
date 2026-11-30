@@ -233,6 +233,57 @@ h2 { font-size: 1rem; font-weight: 650; }
 .live-status.offline .live-status-dot { background: #6b7a8c; }
 .live-status.dark .live-status-dot { background: #ff6b5c; }
 .live-status.dark [role="status"] { color: #ff9d91; font-weight: 650; }
+.live-status-devices {
+  flex: none;
+  padding: 0.3rem 0.5rem;
+  color: #9fd8b5;
+  background: none;
+  border: 1px solid #2d4a3a;
+  font-size: 0.76rem;
+}
+.live-status-devices:hover { background: rgba(79, 209, 139, 0.1); }
+.live-status-devices.warn { color: #ffb4a8; border-color: #8a3a30; background: #2a1414; }
+
+/* 現場 › 設備 / Live › devices */
+.device-panel { display: grid; gap: 0.5rem; }
+.device-panel .control-label { margin: 0.6rem 0 0; }
+.device-status { color: #9fd8b5; font-size: 0.85rem; }
+.device-status.warn { color: #ff9d91; font-weight: 650; }
+.device-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.3rem; }
+.device-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.05rem;
+  min-width: 0;
+  padding: 0.3rem 0.1rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  color: #d9e5f0;
+  background: #171d26;
+  border-color: #303a48;
+}
+.device-tile small { font-size: 0.62rem; opacity: 0.85; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.device-tile:hover { background: #1f2733; }
+.device-tile.online { color: #c9f2d9; background: #12261b; border-color: #2f7a52; }
+.device-tile.offline { color: #ffd0c8; background: #34160f; border-color: #c23b2e; }
+.device-tile.unknown { color: #8ea2b8; }
+.device-tile.selected { outline: 2px solid #65d9f8; outline-offset: 1px; }
+.device-detail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 0.7rem;
+  margin: 0.6rem 0 0;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #303a48;
+  border-radius: 0.5rem;
+  font-size: 0.8rem;
+}
+.device-detail dt { color: #8ea2b8; }
+.device-detail dd { margin: 0; color: #dceaf4; overflow-wrap: anywhere; }
+.device-detail dd.online { color: #9fd8b5; }
+.device-detail dd.offline { color: #ff9d91; font-weight: 650; }
+.device-hint { margin-top: 0.5rem; color: #74869a; font-size: 0.78rem; }
 
 /* 3D 工具列的「模擬設定」下拉框。 / The viewport toolbar's simulation settings drop-down. */
 .sim-settings { position: relative; margin-left: auto; }

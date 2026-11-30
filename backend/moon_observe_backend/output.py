@@ -19,7 +19,7 @@ from stupidArtnet import StupidArtnet
 from .anemometer import AnemometerProbe
 from .audio import AudioPlayer
 from .config import DEFAULT_HARDWARE, load_config
-from .control import PresetStore, make_server
+from .control import PresetStore, make_server, patch_table
 from .effects import BLACK, Rgb, completion_frames
 from .dmx import DMX_CHANNELS, GROUPS, build_universes, patch_report
 from .fixture_effects import fixture_geometry, render_fixture_frame
@@ -34,6 +34,7 @@ from .motor import DEFAULT_RESTART_DELAY_SECONDS, DEFAULT_START_INTERVAL_SECONDS
 from .unit_colors import FixtureColorStore, UnitColorStore
 from .weather import WeatherStore
 from .wind import STANDBY_GROUPS, WindStandby
+from .devices import DeviceMonitor, devices_from_patch
 
 SINGLE_ROUND_SECONDS = 60  # A single effect "round" for weather visits: at least this long.
 DMX_EXIT_REPEATS = 2  # 結束時每個 DMX universe 送幾次全 0。 / All-zero frames per DMX universe on exit.
@@ -617,6 +618,8 @@ def main(argv: list[str] | None = None) -> int:
             stop_show=show_player.stop, show_state=show_state)
         if scheduler.warning:
             print(f"warning: {scheduler.warning}", file=sys.stderr, flush=True)
+        # 每 10 秒 ping 一次各設備，只從 source_ip 送（離場不送）。 / Pings every device from source_ip only.
+        device_monitor = DeviceMonitor(devices_from_patch(patch_table(config)), config["source_ip"])
         if audio_player.available:
             def preload() -> None:
                 for warning in audio_player.preload():
@@ -628,10 +631,12 @@ def main(argv: list[str] | None = None) -> int:
                          unit_color_store=unit_color_store, fixture_color_store=fixture_color_store,
                          output_stats=output_stats, audio_player=audio_player,
                          show_store=show_store, show_player=show_player, wind_standby=wind_standby,
-                         scheduler=scheduler, anemometer=AnemometerProbe(config.get("wind"))) as server:
+                         scheduler=scheduler, anemometer=AnemometerProbe(config.get("wind")),
+                         device_monitor=device_monitor) as server:
             if weather_store is not None:
                 weather_store.start()
             scheduler.start()
+            device_monitor.start()
             try:
                 if args.api_only:
                     print(f"{service_label} listening on {args.api_host}:{args.api_port}; Art-Net output is disabled. Ctrl+C to stop.", flush=True)
@@ -663,6 +668,7 @@ def main(argv: list[str] | None = None) -> int:
                     server.shutdown()
                     worker.join(timeout=2)
             finally:
+                device_monitor.stop()
                 scheduler.stop()
                 show_player.stop()
                 audio_player.stop()

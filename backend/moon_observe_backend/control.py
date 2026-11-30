@@ -283,6 +283,7 @@ def make_server(
     wind_standby: Any = None,
     scheduler: Any = None,
     anemometer: Any = None,
+    device_monitor: Any = None,
 ) -> ThreadingHTTPServer:
     if not 0 <= port <= 65535:
         raise ValueError("api port must be 0..65535")
@@ -432,6 +433,9 @@ def make_server(
                 self._respond(200, anemometer.state())
             elif self.path == "/api/schedule" and scheduler is not None:
                 self._respond(200, scheduler.state())
+            elif self.path == "/api/devices" and device_monitor is not None:
+                # 各設備是否回應 ping。 / Whether each device answers ping.
+                self._respond(200, device_monitor.state())
             elif self.path == "/api/output":
                 # 輸出迴圈的影格時間（--api-only 時沒有輸出）。 / Output loop frame timing (none with --api-only).
                 self._respond(200, output_stats.snapshot() if output_stats is not None else {"active": False})

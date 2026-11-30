@@ -106,7 +106,7 @@ class BeatMapTests(unittest.TestCase):
 
     def test_repository_beat_maps_load(self):
         maps = {entry["id"]: entry for entry in load_beat_maps(BACKEND / "tracks")}
-        self.assertEqual({"ambient-3min", "christmas-5"}, set(maps))
+        self.assertEqual({"ambient-3min", "christmas-5", "lantern", "lunar-new-year-2", "new-year"}, set(maps))
         self.assertEqual("光林_聖誕5.wav", maps["christmas-5"]["file"])
         self.assertGreater(len(maps["christmas-5"]["beats"]), 150)
 

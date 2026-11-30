@@ -31,6 +31,8 @@ import { FixtureEditor, GROUP_LABELS, type FixtureGroup } from './FixtureEditor'
 import { FixtureTestPanel, type FixtureSelection } from './FixtureTestPanel'
 import { CATEGORY_LABELS, WeatherPanel } from './WeatherPanel'
 import { WindPanel, type WindGroup, type WindPresets } from './WindPanel'
+import { DevicePanel, devicesSummary, useBackendDevices } from './DevicePanel'
+import type { BackendDevices } from '../backendApi'
 import type { SimulationSettings } from '../simulation/model'
 
 export type EditGroup = 'spinner' | FixtureGroup
@@ -41,7 +43,7 @@ type MainTab = 'edit' | 'environment' | 'live'
 type SubTabs = {
   edit: 'effect' | 'sequence' | 'show'
   environment: 'weather' | 'wind'
-  live: 'overview' | 'motor' | 'schedule' | 'audio' | 'test'
+  live: 'overview' | 'devices' | 'motor' | 'schedule' | 'audio' | 'test'
 }
 type SubTab = SubTabs[MainTab]
 
@@ -49,7 +51,7 @@ const MAIN_TABS: readonly [MainTab, string][] = [['edit', '編輯'], ['environme
 const SUB_TABS: { [M in MainTab]: readonly [SubTabs[M], string][] } = {
   edit: [['effect', '效果'], ['sequence', '串接'], ['show', '演出']],
   environment: [['weather', '天氣'], ['wind', '風力']],
-  live: [['overview', '總覽'], ['motor', '馬達'], ['schedule', '排程'], ['audio', '音訊'], ['test', '測試']],
+  live: [['overview', '總覽'], ['devices', '設備'], ['motor', '馬達'], ['schedule', '排程'], ['audio', '音訊'], ['test', '測試']],
 }
 const DEFAULT_SUB: SubTabs = { edit: 'effect', environment: 'wind', live: 'overview' }
 const TAB_STORAGE_KEY = 'moon-observe.control-tabs'
@@ -321,11 +323,14 @@ function BlackoutControls({ blackout, groups, busy, onBlackout }: {
  * Pinned above the tabs in backend control: connection, master level and an all-off button reachable from any tab.
  * The status opens live › overview, where the per-group blackout and the level slider live.
  */
-function LiveStatusBar({ state, busy, onBlackout, onOpen }: {
+function LiveStatusBar({ state, busy, devices, onBlackout, onOpen, onDevices }: {
   state: BackendState | null
   busy: boolean
+  /** 設備連線摘要；舊後端沒有就不顯示。 / Device summary; hidden on old backends. */
+  devices: BackendDevices | null | undefined
   onBlackout: (enabled: boolean, groups?: BlackoutGroup[]) => void
   onOpen: () => void
+  onDevices: () => void
 }) {
   const off = state === null ? [] : state.blackout ? ['全部']
     : BLACKOUT_GROUPS.filter(([group]) => state.blackoutGroups?.[group]).map(([, label]) => label)
@@ -337,6 +342,10 @@ function LiveStatusBar({ state, busy, onBlackout, onOpen }: {
         <span role="status">{status}</span>
         {state?.masterLevel !== undefined && <small>亮度 {Math.round(state.masterLevel * 100)}%</small>}
       </button>
+      {state !== null && devices && (
+        <button type="button" className={`live-status-devices${devices.status === 'checking' && devices.offline > 0 ? ' warn' : ''}`}
+          onClick={onDevices} title="開啟「現場 › 設備」">{devicesSummary(devices)}</button>
+      )}
       {state !== null && state.blackout !== undefined && (off.length > 0
         ? <button type="button" onClick={() => onBlackout(false)} disabled={busy}>恢復全部燈光</button>
         : <button type="button" className="danger" onClick={() => onBlackout(true)} disabled={busy}>全部關燈</button>)}
@@ -862,6 +871,7 @@ export function ControlPanel({
   }
 
   const connected = controlMode === 'backend' && backendState !== null
+  const { devices, error: devicesError } = useBackendDevices(connected)
   const notConnected = <p className="control-note">尚未連線後端；連線後才能使用。</p>
 
   // 現場 › 總覽：連線、播放進度、關燈、亮度、套用與重新播放。 / Live › overview.
@@ -912,8 +922,9 @@ export function ControlPanel({
   return (
     <section className="controls" aria-label="控制面板">
       {controlMode === 'backend' && (
-        <LiveStatusBar state={backendState} busy={backendBusy} onBlackout={onBlackout}
-          onOpen={() => { setMainTab('live'); setSubTab('live', 'overview') }} />
+        <LiveStatusBar state={backendState} busy={backendBusy} devices={devices} onBlackout={onBlackout}
+          onOpen={() => { setMainTab('live'); setSubTab('live', 'overview') }}
+          onDevices={() => { setMainTab('live'); setSubTab('live', 'devices') }} />
       )}
       <div className="control-tabs" role="tablist" aria-label="控制分頁">
         {mainTabs.map(({ id, label }) => (
@@ -1000,6 +1011,7 @@ export function ControlPanel({
         {shownSub === 'wind' && <WindPanel standby={standby} onStandby={onStandby} backend={controlMode === 'backend'} presets={windPresets} onPreset={onWindPreset} />}
 
         {shownSub === 'overview' && liveOverview}
+        {shownSub === 'devices' && (connected ? <DevicePanel devices={devices} error={devicesError} /> : notConnected)}
         {shownSub === 'motor' && (connected
           ? <MotorControls motor={backendState.motor} unitCount={backendState.output.unitCount}
               busy={backendBusy} onMotor={onMotor} onMotorStagger={onMotorStagger} />

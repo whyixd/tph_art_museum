@@ -1109,3 +1109,15 @@ CPython、PyPy 都要通過；frontend 加上 `tsc`、build。
 - **記住分頁**：第一層與各自的第二層存在 localStorage（`moon-observe.control-tabs`），讀不到就用預設。
 - **修正**：`ShowEditor` 的第二個 `useState` 寫在「讀取演出中」的提早 return 後面，演出讀完時 hook 數量改變、整頁白掉（React「Rendered more hooks」）。以前要手動點進演出分頁才會掛上，碰不到；記住分頁後重新整理就會中。hook 移到 return 之前，其他元件掃過沒有同樣寫法。
 - 文件（部署說明、現場檢查清單、frontend README）的分頁名稱跟著改。驗證：`tsc`、前端 181 個測試；無頭瀏覽器截圖每個分頁、手機寬度沒有橫向捲動、重新整理後分頁保留、記住演出分頁時重新整理沒有錯誤。
+
+### 2026-11-30：現場 › 設備（ping 檢查設備連線）
+
+使用者要求確認 config 裡所有 IP 的連線狀態：從 Pi ping 36 個 IP，只有 13 個回應（轉燈 1–16、球燈控箱 101–108 不通，連 ARP 都沒有；剛好是場地 x ≤ 2444 的左半邊），接著要求在「現場」加上設備連線狀態，先做 ping 版本。
+
+- **後端 `devices.py`**：背景執行緒每 10 秒從 `source_ip` 對 patch 裡每個不同的 IP（轉燈 target、DMX 控箱）各送一個 ICMP echo，用 datagram（ping）socket，不需要 root（Pi 的 `net.ipv4.ping_group_range` 是 `0 2147483647`，服務帳號也行），一輪等 1 秒。看過的設備連續 3 輪沒回應才算離線；後端啟動後沒回應過的第一輪就算離線。MAC 從 `/proc/net/arp` 讀。
+- **離場保護**：沒設定 `source_ip`（`disabled`）或位址不在本機（`paused`，同 Art-Net 的 `source_available`）時一個 ping 都不送，避免從 wlan0 的預設閘道打到網際網路上的 2.0.0.x；暫停時各設備改成未知，保留最後回應時間。
+- **log**：開始檢查時一行摘要（幾台回應、哪些離線），之後每次上線／離線一行，可用 `journalctl -u tph-art-museum` 查幾點斷的。
+- **API**：`GET /api/devices` → `{status, message, sourceIp, intervalSeconds, checkedAt, online, offline, total, devices: [{ip, kind, name, units, fixtures, online, rttMs, mac, lastSeenAt, changedAt}]}`。
+- **前端**：「現場 › 設備」轉燈與 DMX 控箱各一組格子（綠 = 在線附延遲、紅 = 離線），點一台看 IP、MAC、離線多久、最後回應時間；狀態列多一個「設備 N/N」／「設備離線 N」（紅）的按鈕，點了開這頁。每 5 秒讀一次。
+- **限制**：在線只代表網路通，燈條、馬達是否正常要另外確認；ArtPoll（控制器名稱、輸出埠狀態）要先在現場確認控制器會回才做。
+- 驗證：`test_devices.py` 9 個（patch 轉設備、上線／離線與 3 次判定、離場不送、沒有 source_ip 不送、ICMP 錯誤、checksum、loopback 真的 ping、ARP 表、API），後端 337 個測試通過（含 `test_audio` 補上 3 首新拍點檔）；在 Pi 上以系統 Python 實際跑 `icmp_ping`：36 個 IP 一輪 1.0 秒、13 個回應，與手動 ping 一致。前端以假 pinger 的本機後端截圖確認；本機（沒有 2.0.0.17）顯示離場暫停。**尚未在 Pi 服務（PyPy）上執行。**
