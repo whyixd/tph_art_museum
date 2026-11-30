@@ -27,6 +27,7 @@ import { SimulationCanvas } from './simulation/scene/SimulationCanvas'
 import { compileShow } from './simulation/show'
 import { useShowEditor } from './useShowEditor'
 import { ShowTimeline } from './components/ShowTimeline'
+import { SimulationSettingsPanel } from './components/SimulationSettings'
 import type { Diagnostics, FixturePresets, FixtureSelection, GroupVisibility, SceneView } from './simulation/scene/SiteScene'
 
 const VIEW_LABELS: [SceneView, string][] = [['single', '單台'], ['site', '全場'], ['top', '上視']]
@@ -835,6 +836,12 @@ export function App() {
                 <span>時間軸</span>
               </label>
             )}
+            {/* 原「物理」分頁：轉速、影格率、曝光、殘影。 / The former physics tab. */}
+            <details className="sim-settings">
+              <summary>模擬設定</summary>
+              <SimulationSettingsPanel settings={settings} onSetting={updateSetting} backend={inBackend}
+                unitCount={unitCount} frameStepLocked={weather?.category != null} />
+            </details>
           </div>
           <div className="canvas-wrap">
             <SimulationCanvas
@@ -960,7 +967,6 @@ export function App() {
           onMasterLevel={(level) => { void setMasterLevel(level) }}
           onRestartBackend={(source) => { void restartBackend(source) }}
           onUnitColorTest={() => setPlaybackPoll((current) => current + 1)}
-          onSetting={updateSetting}
           onEffectChange={selectEffect}
           onEffectParameter={updateEffectParameter}
           onEffectColor={updateEffectColor}

@@ -11,7 +11,7 @@ npm run dev
 
 開發伺服器包含兩個入口：
 
-- `/`：主模擬器。視角〔單台｜全場｜上視〕；全場依 `backend/layout.example.json`（或後端 `/api/patch` 的座標）擺放轉燈與球燈，可分別隱藏轉燈／球燈／洗牆燈。點選球燈可在「後端」分頁的對燈模式使用。
+- `/`：主模擬器。視角〔單台｜全場｜上視〕；全場依 `backend/layout.example.json`（或後端 `/api/patch` 的座標）擺放轉燈與球燈，可分別隱藏轉燈／球燈／洗牆燈。點選球燈可在「現場 › 測試」的對燈模式使用。
 - `/3d.html`：沿用 moon_observe 的半圓燈幾何測試頁（尚未改成本案的整圈燈條）
 
 主模擬器有「模擬／後端控制」模式。同機開發時，先執行 `uv run --locked --project backend python backend/run.py --api-only`，再啟動 Vite；Vite 會將 `/api` 代理到 `127.0.0.1:8765`。選「後端控制」會讀取目前 preset，編輯效果後按「套用到後端」。只有 EffectPreset JSON 會送出並保存，FPS/RPM 與目的 IP 仍由 backend TOML 控制，曝光、骨架和場景只影響預覽。
@@ -29,7 +29,7 @@ npm test
 
 **場景座標**（`src/site/layout.ts`）：layout 的 cm（x 沿長牆、y 往後牆、z 離地）換成公尺、Y 朝上：X = x/100、Y = z/100、Z = −y/100。沒有座標的燈具排在前牆外側。燈桿（layout `poles`，z 是頂端高度）在「骨架」開啟時繪製，每個燈具用水平懸臂連到平面 1.2 m 內最近的燈桿。
 
-**球燈／洗牆燈**（`src/fixtures/`）：效果與後端逐值一致；「效果」「色彩」分頁可切換〔轉燈｜球燈｜洗牆燈〕編輯。單一效果模式「套用到後端」一次送出三個群組；串接每段可設定球燈／洗牆燈（關閉＝省略＝全暗），「播放方式」可依時間或依任一群組的次數（後端 `playback.clock`）。
+**球燈／洗牆燈**（`src/fixtures/`）：效果與後端逐值一致；「編輯 › 效果」分頁（頁內切換〔效果｜顏色〕）可切換〔轉燈｜球燈｜洗牆燈〕編輯。單一效果模式「套用到後端」一次送出三個群組；串接每段可設定球燈／洗牆燈（關閉＝省略＝全暗），「播放方式」可依時間或依任一群組的次數（後端 `playback.clock`）。
 
 Effect logic 位於 `src/effects/`，與 React / Three.js rendering 分離。現有十四個效果：
 

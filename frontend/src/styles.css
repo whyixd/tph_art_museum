@@ -176,6 +176,94 @@ h2 { font-size: 1rem; font-weight: 650; }
 
 .control-tabs button { padding: 0.5rem 0; }
 
+/* 第二層分頁：底線式，跟第一層的按鈕分開。 / Second-level tabs: underlined, distinct from the first level. */
+.control-subtabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-top: 0.45rem;
+  border-bottom: 1px solid #303a48;
+}
+.control-subtabs button {
+  padding: 0.45rem 0;
+  color: #8ea2b8;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  margin-bottom: -1px;
+}
+.control-subtabs button:hover { color: #d9e5f0; background: none; }
+.control-subtabs button.active { color: #65d9f8; border-bottom-color: #65d9f8; background: none; }
+
+.effect-part-switch { margin-bottom: 0.6rem; }
+/* 子分頁的第一個區塊不需要上方分隔線。 / A sub-tab's first block needs no divider above it. */
+.control-tabpanel > :is(.motor-controls, .schedule-panel, .audio-panel):first-child { padding-top: 0; border-top: 0; }
+
+/* 後端控制時固定在分頁上方的狀態列。 / The status bar pinned above the tabs in backend control. */
+.live-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.35rem 0.35rem 0.2rem;
+  border: 1px solid #2b4050;
+  border-radius: 0.55rem;
+  background: #0d1620;
+}
+.live-status.dark { border-color: #c23b2e; background: #2a1414; }
+.live-status > button:last-child { flex: none; padding: 0.35rem 0.65rem; font-size: 0.82rem; }
+.live-status-open {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.4rem;
+  color: #d9e5f0;
+  background: none;
+  border: 0;
+  font-size: 0.82rem;
+  text-align: left;
+}
+.live-status-open:hover { background: rgba(101, 217, 248, 0.08); }
+.live-status-open small { margin-left: auto; color: #8ea2b8; white-space: nowrap; }
+.live-status-open [role="status"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-status-dot { flex: none; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #4fd18b; }
+.live-status.offline .live-status-dot { background: #6b7a8c; }
+.live-status.dark .live-status-dot { background: #ff6b5c; }
+.live-status.dark [role="status"] { color: #ff9d91; font-weight: 650; }
+
+/* 3D 工具列的「模擬設定」下拉框。 / The viewport toolbar's simulation settings drop-down. */
+.sim-settings { position: relative; margin-left: auto; }
+.sim-settings summary {
+  padding: 0.42rem 0.7rem;
+  color: #d9e5f0;
+  background: #171d26;
+  border: 1px solid #303a48;
+  border-radius: 0.55rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  list-style: none;
+}
+.sim-settings summary::-webkit-details-marker { display: none; }
+.sim-settings[open] summary { border-color: #65d9f8; }
+.sim-settings-panel {
+  position: absolute;
+  right: 0;
+  z-index: 20;
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: 70vh;
+  margin-top: 0.4rem;
+  padding: 0.8rem;
+  overflow-y: auto;
+  border: 1px solid #303a48;
+  border-radius: 0.65rem;
+  background: #0e1219;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.45);
+}
+.sim-settings-panel > :first-child { margin-top: 0; }
+
 .control-tabpanel {
   flex: 1;
   min-height: 0;

@@ -35,8 +35,37 @@ import type { SimulationSettings } from '../simulation/model'
 
 export type EditGroup = 'spinner' | FixtureGroup
 
-type NumericSetting = Exclude<keyof SimulationSettings, 'ledCount'>
-type ControlTab = 'effect' | 'color' | 'sequence' | 'show' | 'backend' | 'weather' | 'wind' | 'physics'
+// 兩層分頁：編輯（效果、串接、演出）、環境（天氣、風力）、現場（只在後端控制：總覽、馬達、排程、音訊、測試）。
+// Two levels of tabs: edit, environment, and live (backend control only).
+type MainTab = 'edit' | 'environment' | 'live'
+type SubTabs = {
+  edit: 'effect' | 'sequence' | 'show'
+  environment: 'weather' | 'wind'
+  live: 'overview' | 'motor' | 'schedule' | 'audio' | 'test'
+}
+type SubTab = SubTabs[MainTab]
+
+const MAIN_TABS: readonly [MainTab, string][] = [['edit', '編輯'], ['environment', '環境'], ['live', '現場']]
+const SUB_TABS: { [M in MainTab]: readonly [SubTabs[M], string][] } = {
+  edit: [['effect', '效果'], ['sequence', '串接'], ['show', '演出']],
+  environment: [['weather', '天氣'], ['wind', '風力']],
+  live: [['overview', '總覽'], ['motor', '馬達'], ['schedule', '排程'], ['audio', '音訊'], ['test', '測試']],
+}
+const DEFAULT_SUB: SubTabs = { edit: 'effect', environment: 'wind', live: 'overview' }
+const TAB_STORAGE_KEY = 'moon-observe.control-tabs'
+
+/** 上次開的分頁（每個瀏覽器自己記）；讀不到就用預設。 / The last tabs, per browser; defaults when unreadable. */
+function loadTabs(): { main: MainTab, sub: SubTabs } {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(TAB_STORAGE_KEY) ?? 'null') as { main?: unknown, sub?: Record<string, unknown> } | null
+    const main = MAIN_TABS.find(([id]) => id === raw?.main)?.[0] ?? 'edit'
+    const pick = <M extends MainTab>(group: M): SubTabs[M] =>
+      SUB_TABS[group].find(([id]) => id === raw?.sub?.[group])?.[0] ?? DEFAULT_SUB[group]
+    return { main, sub: { edit: pick('edit'), environment: pick('environment'), live: pick('live') } }
+  } catch {
+    return { main: 'edit', sub: DEFAULT_SUB }
+  }
+}
 
 type ControlPanelProps = {
   /** 「風力」分頁：待機、風流設定。 / The wind tab: standby and the wind-flow presets. */
@@ -105,7 +134,6 @@ type ControlPanelProps = {
   onMasterLevel: (level: number) => void
   onRestartBackend: (source: 'sequence' | 'single') => void
   onUnitColorTest: () => void
-  onSetting: (name: NumericSetting, value: number) => void
   onEffectChange: (effectId: EffectId) => void
   onEffectParameter: (key: string, value: number) => void
   onEffectColor: (color: EffectColor) => void
@@ -281,8 +309,37 @@ function BlackoutControls({ blackout, groups, busy, onBlackout }: {
         <button type="button" onClick={() => onBlackout(false, chosen)} disabled={busy || !canOn}>恢復勾選的燈光</button>
       </div>
       <p className="control-note">
-        先勾選要控制的燈組，再按〔關閉〕或〔恢復〕；沒勾選的燈組不受影響。關燈期間演出、串接、效果在背景照常前進，恢復後接著播放；蓋過單色測試與閃拍。馬達不受影響（要停請用下方的馬達控制）。後端重新啟動後會恢復亮燈。
+        先勾選要控制的燈組，再按〔關閉〕或〔恢復〕；沒勾選的燈組不受影響。關燈期間演出、串接、效果在背景照常前進，恢復後接著播放；蓋過單色測試與閃拍。馬達不受影響（要停請到「現場 › 馬達」）。後端重新啟動後會恢復亮燈。
       </p>
+    </div>
+  )
+}
+
+/**
+ * 後端控制時固定在分頁上方：連線狀態、全部燈光亮度與〔全部關燈〕，在任何分頁都能一鍵關燈。
+ * 點狀態文字開「現場 › 總覽」（細部的分組關燈、亮度調整在那裡）。
+ * Pinned above the tabs in backend control: connection, master level and an all-off button reachable from any tab.
+ * The status opens live › overview, where the per-group blackout and the level slider live.
+ */
+function LiveStatusBar({ state, busy, onBlackout, onOpen }: {
+  state: BackendState | null
+  busy: boolean
+  onBlackout: (enabled: boolean, groups?: BlackoutGroup[]) => void
+  onOpen: () => void
+}) {
+  const off = state === null ? [] : state.blackout ? ['全部']
+    : BLACKOUT_GROUPS.filter(([group]) => state.blackoutGroups?.[group]).map(([, label]) => label)
+  const status = state === null ? '尚未連線' : off.length > 0 ? `關燈中：${off.join('、')}` : '已連線'
+  return (
+    <div className={`live-status${state === null ? ' offline' : off.length > 0 ? ' dark' : ''}`}>
+      <button type="button" className="live-status-open" onClick={onOpen} title="開啟「現場 › 總覽」">
+        <span className="live-status-dot" aria-hidden="true" />
+        <span role="status">{status}</span>
+        {state?.masterLevel !== undefined && <small>亮度 {Math.round(state.masterLevel * 100)}%</small>}
+      </button>
+      {state !== null && state.blackout !== undefined && (off.length > 0
+        ? <button type="button" onClick={() => onBlackout(false)} disabled={busy}>恢復全部燈光</button>
+        : <button type="button" className="danger" onClick={() => onBlackout(true)} disabled={busy}>全部關燈</button>)}
     </div>
   )
 }
@@ -509,7 +566,6 @@ export function ControlPanel({
   onMasterLevel,
   onRestartBackend,
   onUnitColorTest,
-  onSetting,
   onEffectChange,
   onEffectParameter,
   onEffectColor,
@@ -522,7 +578,13 @@ export function ControlPanel({
   backendShowPlaying,
   onShowPlayFrom,
 }: ControlPanelProps) {
-  const [tab, setTab] = useState<ControlTab>('effect')
+  const [tabs, setTabs] = useState(loadTabs)
+  useEffect(() => {
+    try { window.localStorage.setItem(TAB_STORAGE_KEY, JSON.stringify(tabs)) } catch { /* 存不了就算了 / not stored */ }
+  }, [tabs])
+  const setMainTab = (main: MainTab) => setTabs((current) => ({ ...current, main }))
+  const setSubTab = <M extends MainTab>(group: M, sub: SubTabs[M]) =>
+    setTabs((current) => ({ ...current, sub: { ...current.sub, [group]: sub } }))
   const [sectionTab, setSectionTab] = useState<'effect' | 'color'>('effect')
   const activeEffect = getEffectManifest(effectPreset.effectId)
   const colorConfig = effectPreset.color
@@ -629,17 +691,13 @@ export function ControlPanel({
     onEffectColor(enabled ? color : { ...color, weatherPalette: false })
   }
 
-  const tabs: { id: ControlTab, label: string }[] = [
-    { id: 'effect', label: '效果' },
-    { id: 'color', label: '色彩' },
-    { id: 'sequence', label: '串接' },
-    { id: 'show', label: '演出' },
-    { id: 'backend', label: '後端' },
-    ...(weather ? [{ id: 'weather' as const, label: '天氣' }] : []),
-    { id: 'wind' as const, label: '風力' },
-    { id: 'physics', label: '物理' },
-  ]
-  const shownTab = tab === 'weather' && !weather ? 'effect' : tab
+  // 模擬模式沒有「現場」；沒有天氣資料時「環境」只剩風力。 / No live tab in simulation; no weather sub-tab without data.
+  const mainTabs = MAIN_TABS.filter(([id]) => id !== 'live' || controlMode === 'backend').map(([id, label]) => ({ id, label }))
+  const shownMain: MainTab = tabs.main === 'live' && controlMode !== 'backend' ? 'edit' : tabs.main
+  const subTabs = (SUB_TABS[shownMain] as readonly [SubTab, string][])
+    .filter(([id]) => id !== 'weather' || weather).map(([id, label]) => ({ id, label }))
+  const wanted: SubTab = tabs.sub[shownMain]
+  const shownSub: SubTab = subTabs.some(({ id }) => id === wanted) ? wanted : subTabs[0].id
   const groupSwitch = (
     <div className="segmented-control group-switch" aria-label="編輯群組">
       {(['spinner', 'ball', 'wash'] as const).map((group) => (
@@ -763,15 +821,19 @@ export function ControlPanel({
             )}
           </div>
           )
+  const effectPartSwitch = (
+    <div className="segmented-control effect-part-switch" aria-label="編輯項目">
+      <button type="button" className={sectionTab === 'effect' ? 'active' : 'secondary'} aria-pressed={sectionTab === 'effect'}
+        onClick={() => setSectionTab('effect')}>效果</button>
+      <button type="button" className={sectionTab === 'color' ? 'active' : 'secondary'} aria-pressed={sectionTab === 'color'}
+        onClick={() => setSectionTab('color')}>顏色</button>
+    </div>
+  )
+
   // 演出分頁裡編輯選取段落的效果（群組＋效果／顏色）。 / Section effects inside the show tab (group + effect / colour).
   const sectionEditor = (
     <div className="show-section-effects">
-      <div className="segmented-control" aria-label="段落編輯項目">
-        <button type="button" className={sectionTab === 'effect' ? 'active' : 'secondary'} aria-pressed={sectionTab === 'effect'}
-          onClick={() => setSectionTab('effect')}>效果</button>
-        <button type="button" className={sectionTab === 'color' ? 'active' : 'secondary'} aria-pressed={sectionTab === 'color'}
-          onClick={() => setSectionTab('color')}>顏色</button>
-      </div>
+      {effectPartSwitch}
       {groupSwitch}
       {editGroup !== 'spinner' ? fixtureEditor(sectionTab) : sectionTab === 'effect' ? spinnerEffectPanel() : spinnerColorPanel()}
     </div>
@@ -792,33 +854,96 @@ export function ControlPanel({
         </button>
         <p role="status">{status}轉燈、球燈、洗牆燈的效果與顏色會一起送出。</p>
         {(backendState?.blackout || Object.values(backendState?.blackoutGroups ?? {}).some(Boolean)) && (
-          <p className="backend-error" role="alert">目前有燈光被關閉（{backendState?.blackout ? '全部' : BLACKOUT_GROUPS.filter(([group]) => backendState?.blackoutGroups?.[group]).map(([, label]) => label).join('、')}），套用後這些燈仍全暗；到「後端」分頁恢復。</p>
+          <p className="backend-error" role="alert">目前有燈光被關閉（{backendState?.blackout ? '全部' : BLACKOUT_GROUPS.filter(([group]) => backendState?.blackoutGroups?.[group]).map(([, label]) => label).join('、')}），套用後這些燈仍全暗；按上方的〔恢復全部燈光〕或到「現場 › 總覽」恢復。</p>
         )}
         {backendError && <p className="backend-error" role="alert">{backendError}</p>}
       </div>
     )
   }
 
+  const connected = controlMode === 'backend' && backendState !== null
+  const notConnected = <p className="control-note">尚未連線後端；連線後才能使用。</p>
+
+  // 現場 › 總覽：連線、播放進度、關燈、亮度、套用與重新播放。 / Live › overview.
+  const liveOverview = (
+    <div className="backend-connection">
+      <p role="status">
+        {backendBusy ? '連線／套用中…' : backendState
+          ? `已連線 · ${backendState.output.ip} · Universe ${backendState.output.universe} · 版本 ${backendState.revision}`
+          : '尚未連線'}
+      </p>
+      {backendError && <p className="backend-error" role="alert">{backendError}</p>}
+      {backendState && <OutputStatsLine />}
+      {playbackSupported && (
+        <PlaybackProgress playback={playback} receivedAt={playbackReceivedAt}
+          error={playbackError} stepCount={playbackStepCount} />
+      )}
+      {backendState && backendState.blackout !== undefined && (
+        <BlackoutControls blackout={backendState.blackout} groups={backendState.blackoutGroups} busy={backendBusy} onBlackout={onBlackout} />
+      )}
+      {backendState && backendState.masterLevel !== undefined && (
+        <MasterLevelControls level={backendState.masterLevel} onLevel={onMasterLevel} />
+      )}
+      <div className="button-row">
+        <button type="button" className="secondary" onClick={onRefreshBackend} disabled={backendBusy}>重新讀取</button>
+        <button type="button" onClick={onApplyBackend}
+          disabled={backendBusy || backendState === null || !backendDirty}>套用到後端</button>
+      </div>
+      <p className="control-note">
+        {backendState === null ? '連線後才能套用效果。' : backendDirty
+          ? '目前畫面有尚未套用的效果變更。' : '目前效果已套用。'}
+        轉燈、球燈、洗牆燈的效果、顏色與參數會一起送出；FPS／RPM 由後端 TOML 控制。
+      </p>
+      <div className="restart-controls">
+        <span className="control-label">重新播放</span>
+        <div className="button-row">
+          <button type="button" className="secondary" onClick={() => onRestartBackend('sequence')}
+            disabled={backendBusy || backendState === null}>從頭播放串接</button>
+          <button type="button" className="secondary" onClick={() => onRestartBackend('single')}
+            disabled={backendBusy || backendState === null}>從頭播放單一效果</button>
+        </div>
+        <p className="control-note">
+          重播後端已儲存的串接或已套用的效果；畫面上尚未儲存、套用的變更不會送出。
+        </p>
+      </div>
+    </div>
+  )
+
   return (
     <section className="controls" aria-label="控制面板">
+      {controlMode === 'backend' && (
+        <LiveStatusBar state={backendState} busy={backendBusy} onBlackout={onBlackout}
+          onOpen={() => { setMainTab('live'); setSubTab('live', 'overview') }} />
+      )}
       <div className="control-tabs" role="tablist" aria-label="控制分頁">
-        {tabs.map(({ id, label }) => (
+        {mainTabs.map(({ id, label }) => (
           <button type="button" role="tab" key={id} id={`control-tab-${id}`}
-            aria-selected={shownTab === id} aria-controls="control-tabpanel"
-            className={shownTab === id ? 'active' : 'secondary'} onClick={() => setTab(id)}>{label}</button>
+            aria-selected={shownMain === id} aria-controls="control-tabpanel"
+            className={shownMain === id ? 'active' : 'secondary'} onClick={() => setMainTab(id)}>{label}</button>
         ))}
       </div>
+      {subTabs.length > 1 && (
+        <div className="control-subtabs" role="tablist" aria-label={`${mainTabs.find(({ id }) => id === shownMain)?.label}的分頁`}>
+          {subTabs.map(({ id, label }) => (
+            <button type="button" role="tab" key={id} id={`control-subtab-${id}`}
+              aria-selected={shownSub === id} aria-controls="control-tabpanel"
+              className={shownSub === id ? 'active' : undefined} onClick={() => setSubTab(shownMain, id)}>{label}</button>
+          ))}
+        </div>
+      )}
 
-      <div className="control-tabpanel" id="control-tabpanel" role="tabpanel" aria-labelledby={`control-tab-${shownTab}`}>
-        {(shownTab === 'effect' || shownTab === 'color') && controlMode === 'backend' && backendApplyBar()}
-        {(shownTab === 'effect' || shownTab === 'color') && groupSwitch}
-        {shownTab === 'effect' && editGroup !== 'spinner' && fixtureEditor('effect')}
-        {shownTab === 'color' && editGroup !== 'spinner' && fixtureEditor('color')}
-        {shownTab === 'effect' && editGroup === 'spinner' && spinnerEffectPanel()}
+      <div className="control-tabpanel" id="control-tabpanel" role="tabpanel" aria-labelledby={`control-subtab-${shownSub}`}>
+        {shownSub === 'effect' && (
+          <>
+            {controlMode === 'backend' && backendApplyBar()}
+            {effectPartSwitch}
+            {groupSwitch}
+            {editGroup !== 'spinner' ? fixtureEditor(sectionTab)
+              : sectionTab === 'effect' ? spinnerEffectPanel() : spinnerColorPanel()}
+          </>
+        )}
 
-        {shownTab === 'color' && editGroup === 'spinner' && spinnerColorPanel()}
-
-        {shownTab === 'sequence' && (controlMode === 'simulation' ? (
+        {shownSub === 'sequence' && (controlMode === 'simulation' ? (
           <SequenceEditor
             playingStepId={playingStepId}
             enabled={sequenceEnabled}
@@ -865,150 +990,31 @@ export function ControlPanel({
           />
         ))}
 
-        {shownTab === 'show' && (
+        {shownSub === 'show' && (
           <ShowEditor editor={showEditor} controlMode={controlMode} enabled={showEnabled} onEnabled={onShowEnabled}
             currentIndex={currentShowIndex} previewSeconds={showPreviewSeconds} backendPlaying={backendShowPlaying} fps={settings.controllerFps}
             onPlayFrom={onShowPlayFrom} sectionEditor={sectionEditor} unitCount={unitCount} />
         )}
 
-        {shownTab === 'backend' && playbackSupported && (
-          <PlaybackProgress playback={playback} receivedAt={playbackReceivedAt}
-            error={playbackError} stepCount={playbackStepCount} />
-        )}
+        {shownSub === 'weather' && weather && <WeatherPanel weather={weather} onWeather={onWeather} />}
+        {shownSub === 'wind' && <WindPanel standby={standby} onStandby={onStandby} backend={controlMode === 'backend'} presets={windPresets} onPreset={onWindPreset} />}
 
-        {shownTab === 'backend' && (controlMode === 'backend' ? (
-          <div className="backend-connection">
-            <p role="status">
-              {backendBusy ? '連線／套用中…' : backendState
-                ? `已連線 · ${backendState.output.ip} · Universe ${backendState.output.universe} · 版本 ${backendState.revision}`
-                : '尚未連線'}
-            </p>
-            {backendError && <p className="backend-error" role="alert">{backendError}</p>}
-            {backendState && <OutputStatsLine />}
-            {backendState && backendState.blackout !== undefined && (
-              <BlackoutControls blackout={backendState.blackout} groups={backendState.blackoutGroups} busy={backendBusy} onBlackout={onBlackout} />
-            )}
-            {backendState && backendState.masterLevel !== undefined && (
-              <MasterLevelControls level={backendState.masterLevel} onLevel={onMasterLevel} />
-            )}
-            <div className="button-row">
-              <button type="button" className="secondary" onClick={onRefreshBackend} disabled={backendBusy}>重新讀取</button>
-              <button type="button" onClick={onApplyBackend}
-                disabled={backendBusy || backendState === null || !backendDirty}>套用到後端</button>
-            </div>
-            <p className="control-note">
-              {backendState === null ? '連線後才能套用效果。' : backendDirty
-                ? '目前畫面有尚未套用的效果變更。' : '目前效果已套用。'}
-              轉燈、球燈、洗牆燈的效果、顏色與參數會一起送出；FPS／RPM 由後端 TOML 控制。
-            </p>
-            <div className="restart-controls">
-              <span className="control-label">重新播放</span>
-              <div className="button-row">
-                <button type="button" className="secondary" onClick={() => onRestartBackend('sequence')}
-                  disabled={backendBusy || backendState === null}>從頭播放串接</button>
-                <button type="button" className="secondary" onClick={() => onRestartBackend('single')}
-                  disabled={backendBusy || backendState === null}>從頭播放單一效果</button>
-              </div>
-              <p className="control-note">
-                重播後端已儲存的串接或已套用的效果；畫面上尚未儲存、套用的變更不會送出。
-              </p>
-            </div>
-            {backendState && <MotorControls motor={backendState.motor} unitCount={backendState.output.unitCount}
-              busy={backendBusy} onMotor={onMotor} onMotorStagger={onMotorStagger} />}
-            {backendState && <SchedulePanel />}
-            {backendState && <AudioPanel />}
-            {backendState && <UnitColorTestPanel unitCount={backendState.output.unitCount} onChange={onUnitColorTest} />}
-            {backendState && (fixtureCounts.ball > 0 || fixtureCounts.wash > 0) && (
+        {shownSub === 'overview' && liveOverview}
+        {shownSub === 'motor' && (connected
+          ? <MotorControls motor={backendState.motor} unitCount={backendState.output.unitCount}
+              busy={backendBusy} onMotor={onMotor} onMotorStagger={onMotorStagger} />
+          : notConnected)}
+        {shownSub === 'schedule' && (connected ? <SchedulePanel /> : notConnected)}
+        {shownSub === 'audio' && (connected ? <AudioPanel /> : notConnected)}
+        {shownSub === 'test' && (connected ? (
+          <>
+            <UnitColorTestPanel unitCount={backendState.output.unitCount} onChange={onUnitColorTest} />
+            {(fixtureCounts.ball > 0 || fixtureCounts.wash > 0) && (
               <FixtureTestPanel counts={fixtureCounts} patch={patch} selected={fixtureSelection}
                 onSelect={onFixtureSelection} onChange={onUnitColorTest} />
             )}
-          </div>
-        ) : (
-          <p className="control-note">切換到上方的「後端控制」後，才能連線、套用效果與控制馬達。</p>
-        ))}
-
-        {shownTab === 'weather' && weather && <WeatherPanel weather={weather} onWeather={onWeather} />}
-        {shownTab === 'wind' && <WindPanel standby={standby} onStandby={onStandby} backend={controlMode === 'backend'} presets={windPresets} onPreset={onWindPreset} />}
-
-        {shownTab === 'physics' && (
-          <>
-            <Slider
-              label="Motor speed"
-              value={settings.rpm}
-              min={60}
-              max={600}
-              step={5}
-              unit="RPM"
-              onChange={(value) => onSetting('rpm', value)}
-              disabled={controlMode === 'backend'}
-            />
-            <Slider
-              label="Controller rate"
-              value={settings.controllerFps}
-              min={10}
-              max={60}
-              step={1}
-              unit="FPS"
-              onChange={(value) => onSetting('controllerFps', value)}
-              disabled={controlMode === 'backend'}
-            />
-            <Slider
-              label="Camera exposure"
-              value={settings.exposureMs}
-              min={0}
-              max={50}
-              step={1}
-              unit="ms"
-              onChange={(value) => onSetting('exposureMs', value)}
-            />
-            <Slider
-              label="Visual persistence"
-              value={settings.persistenceMs}
-              min={0}
-              max={160}
-              step={5}
-              unit="ms"
-              onChange={(value) => onSetting('persistenceMs', value)}
-            />
-            <Slider
-              label="Temporal samples"
-              value={settings.temporalSamples}
-              min={8}
-              max={128}
-              step={8}
-              unit="samples"
-              onChange={(value) => onSetting('temporalSamples', value)}
-            />
-
-            {unitCount > 1 && (
-              <>
-                <Slider
-                  label="Unit phase step"
-                  value={settings.unitPhaseStepDegrees}
-                  min={0}
-                  max={90}
-                  step={5}
-                  unit="° / unit"
-                  onChange={(value) => onSetting('unitPhaseStepDegrees', value)}
-                />
-                <Slider
-                  label="Effect frame step"
-                  value={settings.unitFrameOffsetStep}
-                  min={0}
-                  max={10}
-                  step={1}
-                  unit="frames / unit"
-                  onChange={(value) => onSetting('unitFrameOffsetStep', value)}
-                  disabled={weather?.category != null}
-                />
-              </>
-            )}
-            <p className="control-note">
-              曝光區間內積分連續 rotor angle；LED 顏色只在 controller frame 邊界更新。
-              Relative visual preview — not an electrical or safety certification.
-            </p>
           </>
-        )}
+        ) : notConnected)}
       </div>
     </section>
   )

@@ -57,6 +57,9 @@ type ShowEditorProps = {
 
 export function ShowEditor({ editor, controlMode, enabled, onEnabled, currentIndex, previewSeconds, backendPlaying, fps, onPlayFrom, sectionEditor, unitCount }: ShowEditorProps) {
   const [newTrack, setNewTrack] = useState('')
+  // 只記在這台瀏覽器。要在下面提早 return 之前呼叫，hook 數量才固定。
+  // Remembered in this browser only. Called before the early returns below so the hook count never changes.
+  const [motorOptions, setMotorOptions] = useState<ShowMotorOptions>(readMotorOptions)
   const { shows, tracks, draft, beatMap, compiled, selectedId } = editor
   if (shows === undefined) return <p className="control-note">讀取演出中…</p>
   if (shows === null) return <p className="control-note">演出需要較新的後端（/api/shows）。</p>
@@ -73,8 +76,6 @@ export function ShowEditor({ editor, controlMode, enabled, onEnabled, currentInd
   const hasBeats = (beatMap?.beats.length ?? 0) >= 2
   const playingOnBackend = shows.playing
   const startingOnBackend = shows.starting
-  // 只記在這台瀏覽器。 / Remembered in this browser only.
-  const [motorOptions, setMotorOptions] = useState<ShowMotorOptions>(readMotorOptions)
   const changeMotorOptions = (next: ShowMotorOptions) => {
     setMotorOptions(next)
     try { window.localStorage.setItem(MOTOR_OPTIONS_KEY, JSON.stringify(next)) } catch { /* 不能存就只用這一次 */ }
@@ -147,7 +148,7 @@ export function ShowEditor({ editor, controlMode, enabled, onEnabled, currentInd
             <div className="show-preview">
               <label className="audio-option">
                 <input type="checkbox" checked={enabled} onChange={(event) => onEnabled(event.target.checked)} />
-                在模擬畫面預覽這個演出；下方段落設定（或「效果」「顏色」分頁）改的是選取的段落
+                在模擬畫面預覽這個演出；下方段落設定（或「編輯 › 效果」分頁）改的是選取的段落
               </label>
               <div className="button-row">
                 <button type="button" disabled={!compiled.show || editor.preview === 'loading'}
@@ -392,7 +393,7 @@ export function ShowEditor({ editor, controlMode, enabled, onEnabled, currentInd
                 onValue={(delaySeconds) => changeMotorOptions({ ...motorOptions, delaySeconds })} />
             </label>
             <p className="control-note">
-              按下播放就啟動全部馬達（分區或全部一起，依「後端」分頁的設定），演出延後上面的秒數開始。
+              按下播放就啟動全部馬達（分區或全部一起，依「現場 › 馬達」的設定），演出延後上面的秒數開始。
               不循環的演出結束、或按〔停止演出〕時馬達一起停；循環的演出、換播別的演出、套用效果時馬達不停。
             </p>
           </>
