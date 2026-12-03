@@ -109,6 +109,7 @@ sampleEffect(preset, context, elapsedFrame, raining) -> RGB（各通道 0–1）
 | `pillar-fill` | 依柱子逐台點亮（柱子依配置順序、每根由低到高） | ✓ | 不適用 |
 | `color-alternate` | 雙色交替（最短 1 影格） | ✓ | – |
 | `wave-split` | 海浪分界（依燈的離地高度分上下兩色，分界是起伏的海面＋浪花線；用場地配置座標） | ✓ | – |
+| `falling-rings` | 墜落光環（頂部生成一個點擴成環，往下加速墜落、上方拖尾；可同時多個環） | ✓ | – |
 
 - 週期：前端 `getEffectCompletion`，後端 `completion_frames`（`None` = 無週期，串接只能以時間播放）。
 - `unit-chase`、`unit-random`、`roulette-ring`、`pillar-fill` 是**整台為單位**的效果：`ignoresWeatherTiming` / `WEATHER_TIMING_FREE`，九台共用時間表，不套用多雲錯開、沒有雨天版本、參數不可逐台變化。

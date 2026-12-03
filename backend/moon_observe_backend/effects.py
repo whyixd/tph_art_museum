@@ -39,6 +39,7 @@ EFFECT_IDS = (
     "wave-split",
     "color-roam",
     "flash-fade",
+    "falling-rings",
 )
 # min, max, default, integer
 PARAMETERS: dict[str, dict[str, tuple[float, float, float, bool]]] = {
@@ -153,6 +154,17 @@ PARAMETERS: dict[str, dict[str, tuple[float, float, float, bool]]] = {
         "curve": (0, 1, 1, True),
         "gapSeconds": (0, 30, 1, False),
     },
+    # 墜落光環：頂部生成、往下墜落。 / falling-rings: born at the top, falling down.
+    "falling-rings": {
+        "fallSeconds": (0.25, 10, 2.5, False),
+        "intervalSeconds": (0.1, 10, 0.8, False),
+        # 1 等速，2 像自由落體。 / 1 constant speed, 2 like a free fall.
+        "acceleration": (1, 4, 1, False),
+        "ringWidth": (1, 20, 3, True),
+        "trailLength": (0, 60, 12, True),
+        # 0 每環一色，1 依拖尾，2 依漸層方向。 / 0 one colour per ring, 1 by trail, 2 the gradient axis.
+        "colorMode": (0, 2, 0, True),
+    },
     "color-roam": {
         "radiusCm": (50, 2000, 400, False),
         "stepSeconds": (0.5, 30, 4, False),
@@ -188,6 +200,7 @@ PARAMETER_STEPS: dict[str, dict[str, float]] = {
                     "staggerSeconds": 0.25},
     "two-tone-trail": {"periodSeconds": 0.5, "tailLength": 0.05},
     "flash-fade": {"attackSeconds": 0.05, "decaySeconds": 0.1, "gapSeconds": 0.25},
+    "falling-rings": {"fallSeconds": 0.25, "intervalSeconds": 0.05, "acceleration": 0.25},
     "firework-rise": {"travelSeconds": 0.25, "gapSeconds": 0.25, "headSize": 0.01, "trailSeconds": 0.1,
                       "randomness": 0.05},
 }
@@ -228,7 +241,7 @@ UNIT_VARIATION_DISTRIBUTIONS = ("linear", "skip", "random")
 UNIT_INDEPENDENT_EFFECTS = (
     "spectrum-cycle", "center-out-sine", "moving-rings", "periodic-leds", "reverse-tide", "wide-rings",
     "comet-tail", "color-breathing", "sector-smear", "twenty-beat", "sine-swell", "full-on", "two-tone-trail",
-    "color-alternate", "flash-fade",
+    "color-alternate", "flash-fade", "falling-rings",
 )
 
 
@@ -498,7 +511,7 @@ def default_preset(effect_id: str, led_count: int | None = None) -> dict[str, An
     elif effect_id == "color-alternate":
         # 紅、藍交替。 / Red and blue.
         color = {"mode": "gradient", "axis": "strip", "colors": [{"r": 1, "g": 0, "b": 0}, {"r": 0, "g": 0.35, "b": 1}]}
-    elif effect_id == "moving-rings":
+    elif effect_id in ("moving-rings", "falling-rings"):
         # 每個環一色：青、洋紅、琥珀。 / One colour per ring: cyan, magenta, amber.
         color = {"mode": "gradient", "axis": "radius", "colors": [
             {"r": 0.2, "g": 0.85, "b": 1}, {"r": 1, "g": 0.2, "b": 0.75}, {"r": 1, "g": 0.7, "b": 0.15},
@@ -790,6 +803,9 @@ def _brightness(preset: Mapping[str, Any], ctx: EffectContext) -> float:
         return _unit_random_fill(p, ctx)
     if effect == "flash-fade":
         return flash_fade_level(p, ctx.controller_frame, ctx.controller_fps)
+    if effect == "falling-rings":
+        strongest = strongest_falling_ring(p, ctx)
+        return 0.0 if strongest is None else strongest[1]
     if effect == "color-roam":
         # 漸層時整台全亮、靠顏色；純色時 B 是全暗。 / Gradient: fully lit, shown by colour; solid: B is dark.
         return 1.0 if preset["color"]["mode"] == "gradient" else _color_roam_strength(p, ctx)
@@ -1088,6 +1104,16 @@ def sample_effect(
     if preset["effectId"] == "color-roam" and color["mode"] == "gradient" and rain is None:
         # 不論方向：第一色 B、最後一色 A。 / Any axis: the first colour is B, the last A.
         return _gradient(color["colors"], _color_roam_strength(preset["parameters"], ctx), False)
+    if (preset["effectId"] == "falling-rings" and color["mode"] == "gradient" and rain is None
+            and preset["parameters"]["colorMode"] != 2):
+        # 0：第 k 個環取第 k 色；1：依拖尾取色（第一色是環）。 / 0: ring k takes colour k; 1: by trail (the ring first).
+        strongest = strongest_falling_ring(preset["parameters"], ctx)
+        if strongest is None:
+            return BLACK
+        ring, value = strongest
+        stops = color["colors"]
+        rgb = stops[ring % len(stops)] if preset["parameters"]["colorMode"] == 0 else _gradient(stops, 1 - value, False)
+        return tuple(clamp01(channel * value) for channel in rgb)  # type: ignore[return-value]
     if preset["effectId"] == "moving-rings" and color["mode"] == "gradient" and rain is None:
         # 每個環一色（第 k 環取第 k 色），重疊處相加。 / Ring k takes colour k; overlaps add up.
         colors = color["colors"]
@@ -1458,6 +1484,8 @@ def completion_frames(preset: Mapping[str, Any], fps: int, unit_count: int) -> i
         return 2 * max(1, int(parameters["intervalFrames"]))
     if effect == "flash-fade":
         return flash_fade_timing(parameters, fps)[2]
+    if effect == "falling-rings":
+        return falling_rings_cycle(preset, fps)
     if effect == "color-roam":
         # 起點走過與台數相同的步數。 / The roamer walks as many steps as there are units.
         return roam_step_frames(parameters, fps) * max(1, unit_count)
@@ -1500,6 +1528,55 @@ def flash_fade_level(p: Mapping[str, Any], frame: int, fps: float) -> float:
         return 0.0
     remaining = 1 - (local - attack) / decay
     return remaining * remaining if p["curve"] == 1 else remaining
+
+
+def falling_rings_timing(p: Mapping[str, Any], fps: float) -> tuple[int, int]:
+    """falling-rings (fall, interval) whole frames (frontend fallingRingsTiming)."""
+    return (max(1, _round_half_up(p["fallSeconds"] * fps)), max(1, _round_half_up(p["intervalSeconds"] * fps)))
+
+
+def falling_rings_cycle(preset: Mapping[str, Any], fps: float) -> int:
+    """falling-rings cycle (frontend fallingRingsCycle): one interval; with one gradient colour per ring, one ring per
+    colour, so colours never jump at the wrap."""
+    color = preset["color"]
+    rings = len(color["colors"]) if color["mode"] == "gradient" and preset["parameters"]["colorMode"] == 0 else 1
+    return falling_rings_timing(preset["parameters"], fps)[1] * max(1, rings)
+
+
+def strongest_falling_ring(p: Mapping[str, Any], ctx: EffectContext) -> tuple[int, float] | None:
+    """falling-rings (frontend strongestFallingRing): the strongest ring at this LED as (index, value 0..1), or None;
+    on a tie the older ring wins. Ring n (also negative: the stream is endless, so the picture repeats every cycle) is
+    born at frame n × interval at the top (radius 0); its centre is
+    (age / fall) ^ acceleration, past 1 it keeps going so the trail leaves. ringWidth LEDs wide with one-LED linear
+    edges, and a squared trail of trailLength LEDs above it."""
+    fall, interval = falling_rings_timing(p, ctx.controller_fps)
+    acceleration = max(1.0, p["acceleration"])
+    half = max(1, p["ringWidth"]) / 2
+    trail = max(0, p["trailLength"])
+    step = 1 if ctx.led_count <= 1 else 2 / (ctx.led_count - 1)
+    frame = max(0, ctx.controller_frame)
+    radius = ctx.radius
+    # 只看環心夠近的環：由位置反推年齡範圍，前後各多看一個。 / Only rings near enough: an age range, one spare each side.
+    nearest = max(0.0, radius - (half + 0.5) * step)
+    farthest = radius + (half + 0.5 + trail) * step
+    youngest = fall * nearest ** (1 / acceleration)
+    oldest = fall * farthest ** (1 / acceleration)
+    first = math.ceil((frame - oldest) / interval) - 1
+    last = min(frame // interval, math.floor((frame - youngest) / interval) + 1)
+    best: tuple[int, float] | None = None
+    for ring in range(first, last + 1):
+        age = frame - ring * interval
+        if age < 0:
+            continue
+        centre = (age / fall) ** acceleration
+        offset = (radius - centre) / step
+        value = clamp01(half + 0.5 - abs(offset))
+        if offset < 0 and trail > 0:
+            fade = clamp01(1 - max(0.0, -offset - half) / trail)
+            value = max(value, fade * fade)
+        if value > 0 and (best is None or value > best[1]):
+            best = (ring, value)
+    return best
 
 
 def _color_roam_strength(p: Mapping[str, Any], ctx: EffectContext) -> float:

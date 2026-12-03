@@ -52,8 +52,8 @@ class EffectParityTests(unittest.TestCase):
     def test_frontend_golden_vectors(self) -> None:
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8-sig"))
         presets = [validate_preset(preset) for preset in fixture["presets"]]
-        self.assertEqual(28, len({preset["effectId"] for preset in presets}))
-        self.assertEqual(1008, len(fixture["samples"]))
+        self.assertEqual(29, len({preset["effectId"] for preset in presets}))
+        self.assertEqual(1044, len(fixture["samples"]))
         for sample in fixture["samples"]:
             data = sample["context"]
             context = EffectContext(
@@ -77,7 +77,7 @@ class EffectParityTests(unittest.TestCase):
     def test_frontend_full_frame_bytes(self) -> None:
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8-sig"))
         presets = [validate_preset(preset) for preset in fixture["presets"]]
-        self.assertEqual(2016, len(fixture["frames"]))
+        self.assertEqual(2088, len(fixture["frames"]))
         for case in fixture["frames"]:
             preset = presets[case["presetIndex"]]
             pixels = [
@@ -352,6 +352,32 @@ class EffectParityTests(unittest.TestCase):
         self.assertAlmostEqual(0.5, sample_effect(linear, EffectContext(60, 40, 20, 129, 0, 24))[0])
         self.assertEqual(1.0, sample_effect(linear, EffectContext(120, 40, 20, 129, 0, 24))[0])
 
+    def test_falling_rings_born_at_the_top_and_falling(self):
+        raw = default_preset("falling-rings")
+        self.assertEqual(1, raw["parameters"]["acceleration"])  # 預設等速持續落下 / constant speed by default
+        preset = validate_preset({**raw, "parameters": {**raw["parameters"], "acceleration": 2},
+                                  "color": {"mode": "solid", "color": {"r": 1, "g": 1, "b": 1}}})
+        # 加速程度 2，落下 100 影格、每 32 影格生成一個。 / A 100-frame fall, a ring every 32 frames.
+        self.assertEqual(32, completion_frames(preset, 40, 24))
+
+        def level(frame: int, led: int, unit: int = 0) -> float:
+            return sample_effect(preset, EffectContext(frame, 40, led, 129, unit, 24))[0]
+
+        self.assertEqual([1, 1, 1], [level(0, led) for led in range(63, 66)])
+        self.assertEqual(1, level(0, round(64 - 0.32 ** 2 * 64)))  # 上一個環（連續不斷） / the previous ring (endless)
+        self.assertEqual((1.0, 1.0, 0.0), (level(50, 48), level(50, 80), level(50, 46)))  # (0.5)^2 = 1/4
+        self.assertAlmostEqual((1 - 3.5 / 12) ** 2, level(50, 53))
+        self.assertEqual((1.0, 1.0), (level(100, 0), level(100, 128)))
+        self.assertEqual([level(77, 40, unit) for unit in range(24)], [level(77, 40)] * 24)
+        per_ring = validate_preset({**raw, "parameters": preset["parameters"], "color": {"mode": "gradient", "axis": "radius",
+                                    "colors": [{"r": 1, "g": 0, "b": 0}, {"r": 0, "g": 1, "b": 0}]}})
+        self.assertEqual((1, 0, 0), sample_effect(per_ring, EffectContext(50, 40, 48, 129, 0, 24)))
+        # 一輪是每個顏色各一個環，之後畫面完全相同。 / One cycle is one ring per colour; then the picture repeats.
+        self.assertEqual(64, completion_frames(per_ring, 40, 24))
+        self.assertEqual([sample_effect(per_ring, EffectContext(17, 40, led, 129, 0, 24)) for led in range(129)],
+                         [sample_effect(per_ring, EffectContext(17 + 64, 40, led, 129, 0, 24)) for led in range(129)])
+        self.assertEqual(0, sample_effect(per_ring, EffectContext(50, 40, 64, 129, 0, 24))[0])  # 第 1 個環 / ring 1
+
     def test_color_roam_colours_b_to_a_and_solid_is_dark_away(self):
         positions = json.loads(FIXTURE.read_text(encoding="utf-8-sig"))["roamPositions"]["positions"]
         preset = validate_preset(default_preset("color-roam"))
@@ -616,7 +642,7 @@ class EffectParityTests(unittest.TestCase):
 
     def test_frontend_unit_variation_values_and_cycles(self):
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8-sig"))
-        self.assertEqual(132, len(fixture["unitVariations"]))
+        self.assertEqual(150, len(fixture["unitVariations"]))
         for case in fixture["unitVariations"]:
             preset = validate_preset(case["preset"])
             self.assertEqual(case["preset"], preset_to_json(preset))
@@ -726,7 +752,7 @@ if __name__ == "__main__":
 class UnitEffectTests(unittest.TestCase):
     def test_frontend_unit_effect_hashes(self):
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8-sig"))
-        self.assertEqual(24, len(fixture["unitEffects"]))
+        self.assertEqual(27, len(fixture["unitEffects"]))
         for case in fixture["unitEffects"]:
             preset = validate_preset(case["preset"])
             unit_count = case["unitCount"]
@@ -758,7 +784,7 @@ class UnitEffectTests(unittest.TestCase):
     def test_rain_lines_match_frontend(self):
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8-sig"))["rainLines"]
         frames = [frame for start, end in fixture["frameRanges"] for frame in range(start, end)]
-        self.assertEqual(56, len(fixture["cases"]))
+        self.assertEqual(58, len(fixture["cases"]))
         for case in fixture["cases"]:
             preset = validate_preset(default_preset(case["effectId"]))
             data = bytearray()

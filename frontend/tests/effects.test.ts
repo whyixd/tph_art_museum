@@ -67,6 +67,7 @@ describe('effect synchronization contract', () => {
       'wave-split',
       'color-roam',
       'flash-fade',
+      'falling-rings',
       'wind-flow',
     ])
     expect(decoded.every(
@@ -772,6 +773,78 @@ describe('flash-fade', () => {
     expect(level(126)).toBe(0)
     expect(level(166)).toBeCloseTo(1 / 6, 12)
     expect(Array.from({ length: 24 }, (_, unit) => level(30, unit))).toEqual(Array(24).fill(level(30)))
+  })
+})
+
+describe('falling-rings', () => {
+  // 129 顆：第 64 顆在頂部（半徑 0），第 0、128 顆在底部；相鄰兩顆差 1/64。
+  // 129 LEDs: LED 64 is the top (radius 0), LEDs 0 and 128 the bottom; neighbours are 1/64 apart.
+  const base = createDefaultEffectPreset('falling-rings')
+  const solid: EffectPreset = {
+    ...base, parameters: { ...base.parameters, acceleration: 2 }, color: { mode: 'solid', color: { r: 1, g: 1, b: 1 } },
+  }
+  const level = (preset: EffectPreset, frame: number, led: number, unit = 0) =>
+    sampleEffect(preset, createEffectContext(frame, 40, led, 129, unit, 24)).r
+
+  it('is born as a point at the top and falls faster and faster to the bottom', () => {
+    // 預設值但加速程度 2：落下 2.5 s = 100 影格、每 0.8 s = 32 影格生成一個、環寬 3、拖尾 12。
+    // Defaults (with acceleration 2): a 100-frame fall, a ring every 32 frames, 3 wide, a 12-LED trail.
+    expect(getEffectCompletion(solid, 40, 24)!.frames).toBe(32)
+    expect([63, 64, 65].map((led) => level(solid, 0, led))).toEqual([1, 1, 1])
+    // 第 0 格之前生成的環也在落（連續不斷）：上一個環在 (32 / 100)^2。 / Earlier rings are falling too: the last at (0.32)^2.
+    expect(level(solid, 0, Math.round(64 - 0.32 ** 2 * 64))).toBe(1)
+    expect(level(solid, 0, 30)).toBe(0)
+    // 一半時間只落下 1/4（(0.5)^2），兩邊半圓對稱；前方暗、上方拖尾漸暗。
+    // Half the time covers a quarter ((0.5)^2) on both halves; dark ahead, a fading trail above.
+    expect(level(solid, 50, 48)).toBe(1)
+    expect(level(solid, 50, 80)).toBe(1)
+    expect(level(solid, 50, 46)).toBe(0)
+    expect(level(solid, 50, 53)).toBeCloseTo((1 - 3.5 / 12) ** 2, 12)
+    // 第 100 格落到底，之後拖尾跟著離開。 / At frame 100 it reaches the bottom; then the trail leaves too.
+    expect(level(solid, 100, 0)).toBe(1)
+    expect(level(solid, 100, 128)).toBe(1)
+    const constant = { ...solid, parameters: { ...solid.parameters, acceleration: 1, intervalSeconds: 10 } }
+    expect(level(constant, 50, 32)).toBe(1)          // 等速：一半時間落下一半 / constant speed: half way
+    expect(level(constant, 130, 1)).toBe(0)
+    expect(Array.from({ length: 24 }, (_, unit) => level(solid, 77, 40, unit))).toEqual(Array(24).fill(level(solid, 77, 40)))
+  })
+
+  it('repeats every cycle, one ring per colour when each ring takes a colour', () => {
+    const preset = createDefaultEffectPreset('falling-rings')
+    expect(getEffectCompletion(preset, 40, 24)!.frames).toBe(96)
+    const trail = { ...preset, parameters: { ...preset.parameters, colorMode: 1 } }
+    expect(getEffectCompletion(trail, 40, 24)!.frames).toBe(32)
+    const strip = (p: EffectPreset, frame: number) => Array.from({ length: 129 }, (_, led) =>
+      sampleEffect(p, createEffectContext(frame, 40, led, 129, 0, 24)))
+    // 依次數播放時影格取餘數：一輪後畫面完全相同，所以接縫不跳。 / Count playback wraps the frame: no seam.
+    for (const frame of [0, 17, 95]) expect(strip(preset, frame + 96)).toEqual(strip(preset, frame))
+    expect(strip(trail, 40)).toEqual(strip(trail, 8))
+  })
+
+  it('falls at a constant speed by default', () => {
+    // 預設等速：一半時間落下一半（第 50 格在半徑 0.5 = 第 32 顆）。 / Constant by default: half way at half time.
+    const steady: EffectPreset = { ...base, color: solid.color }
+    expect(level(steady, 50, 32)).toBe(1)
+    expect(level(steady, 50, 48)).toBe(0)
+  })
+
+  it('colours each ring in turn, by its trail, or along the axis', () => {
+    const colors = [{ r: 1, g: 0, b: 0 }, { r: 0, g: 1, b: 0 }, { r: 0, g: 0, b: 1 }]
+    const gradient = (colorMode: number): EffectPreset => ({
+      ...createDefaultEffectPreset('falling-rings'),
+      parameters: { ...solid.parameters, colorMode },
+      color: { mode: 'gradient', axis: 'radius', colors },
+    })
+    const at = (preset: EffectPreset, frame: number, led: number) =>
+      sampleEffect(preset, createEffectContext(frame, 40, led, 129, 0, 24))
+    // 第 50 格：第 0 個環在半徑 0.25（第 48 顆），第 1 個環剛生成 18 格、在頂部附近。
+    // Frame 50: ring 0 is at radius 0.25 (LED 48), ring 1 was born 18 frames ago near the top.
+    expect(at(gradient(0), 50, 48)).toEqual(colors[0])
+    expect(at(gradient(0), 50, 64)).toEqual({ r: 0, g: expect.closeTo((1 - (0.18 ** 2 * 64 - 1.5) / 12) ** 2, 12), b: 0 })
+    expect(at(gradient(1), 50, 48)).toEqual(colors[0])          // 環本身是第一色 / the ring is the first colour
+    expect(at(gradient(1), 50, 53).b).toBe(0)
+    expect(at(gradient(1), 50, 53).g).toBeGreaterThan(0)         // 拖尾往後面的顏色 / the trail moves to later colours
+    expect(at(gradient(2), 50, 48)).toEqual({ r: expect.closeTo(0.5, 12), g: expect.closeTo(0.5, 12), b: 0 })
   })
 })
 

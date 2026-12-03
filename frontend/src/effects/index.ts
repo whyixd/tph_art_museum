@@ -1,5 +1,6 @@
 import { centerOutSine } from './centerOutSine'
 import { colorAlternate } from './colorAlternate'
+import { fallingRings } from './fallingRings'
 import { fireworkRise } from './fireworkRise'
 import { fullOn } from './fullOn'
 import { axisChangeWeight, defaultEffectColor, sampleGradient } from './color'
@@ -66,6 +67,7 @@ const EFFECTS: Record<EffectId, EffectModule> = {
   'wave-split': waveSplit,
   'color-roam': colorRoam,
   'flash-fade': flashFade,
+  'falling-rings': fallingRings,
   'wind-flow': windFlow,
 }
 
@@ -146,7 +148,7 @@ export function getEffectCompletion(preset: EffectPreset, fps: number, unitCount
     : [preset]
   return {
     label: completion.label,
-    frames: Math.max(...units.map((unit) => Math.max(1, Math.ceil(completion.frames(unit.parameters, fps, unitCount))))),
+    frames: Math.max(...units.map((unit) => Math.max(1, Math.ceil(completion.frames(unit.parameters, fps, unitCount, unit.color))))),
   }
 }
 

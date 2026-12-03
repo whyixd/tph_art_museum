@@ -37,7 +37,7 @@ export function defaultEffectColor(effectId: EffectId): EffectColor {
     // 紅、藍交替。 / Red and blue.
     return { mode: 'gradient', axis: 'strip', colors: [{ r: 1, g: 0, b: 0 }, { r: 0, g: 0.35, b: 1 }] }
   }
-  if (effectId === 'moving-rings') {
+  if (effectId === 'moving-rings' || effectId === 'falling-rings') {
     // 每個環一色：青、洋紅、琥珀。 / One colour per ring: cyan, magenta, amber.
     return { mode: 'gradient', axis: 'radius', colors: [{ r: 0.2, g: 0.85, b: 1 }, { r: 1, g: 0.2, b: 0.75 }, { r: 1, g: 0.7, b: 0.15 }] }
   }

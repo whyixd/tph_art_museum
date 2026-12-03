@@ -29,6 +29,7 @@ export type EffectId =
   | 'wave-split'
   | 'color-roam'
   | 'flash-fade'
+  | 'falling-rings'
   | 'wind-flow'
 
 export type RgbColor = {
@@ -144,7 +145,8 @@ export type EffectModule = {
   manifest: EffectManifestEntry
   completion?: {
     label: string
-    frames: (parameters: Readonly<Record<string, number>>, fps: number, unitCount: number) => number
+    /** color：效果自己的顏色（墜落光環每環一色時一輪是每個顏色各一個環）。 / The preset colour (falling-rings). */
+    frames: (parameters: Readonly<Record<string, number>>, fps: number, unitCount: number, color?: EffectColor) => number
   }
   sample: (
     context: EffectSampleContext,

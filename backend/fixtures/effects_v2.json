@@ -3381,6 +3381,145 @@
           }
         ]
       }
+    },
+    {
+      "schemaVersion": 2,
+      "effectId": "falling-rings",
+      "parameters": {
+        "fallSeconds": 2.5,
+        "intervalSeconds": 0.8,
+        "acceleration": 1,
+        "ringWidth": 3,
+        "trailLength": 12,
+        "colorMode": 0
+      },
+      "color": {
+        "mode": "gradient",
+        "axis": "radius",
+        "colors": [
+          {
+            "r": 0.2,
+            "g": 0.85,
+            "b": 1
+          },
+          {
+            "r": 1,
+            "g": 0.2,
+            "b": 0.75
+          },
+          {
+            "r": 1,
+            "g": 0.7,
+            "b": 0.15
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 2,
+      "effectId": "falling-rings",
+      "parameters": {
+        "fallSeconds": 2.5,
+        "intervalSeconds": 0.8,
+        "acceleration": 1,
+        "ringWidth": 3,
+        "trailLength": 12,
+        "colorMode": 0
+      },
+      "color": {
+        "mode": "solid",
+        "color": {
+          "r": 0.2,
+          "g": 0.75,
+          "b": 0.1
+        }
+      }
+    },
+    {
+      "schemaVersion": 2,
+      "effectId": "falling-rings",
+      "parameters": {
+        "fallSeconds": 2.5,
+        "intervalSeconds": 0.8,
+        "acceleration": 1,
+        "ringWidth": 3,
+        "trailLength": 12,
+        "colorMode": 0
+      },
+      "color": {
+        "mode": "gradient",
+        "axis": "strip",
+        "colors": [
+          {
+            "r": 1,
+            "g": 0.1,
+            "b": 0
+          },
+          {
+            "r": 0,
+            "g": 0.2,
+            "b": 1
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 2,
+      "effectId": "falling-rings",
+      "parameters": {
+        "fallSeconds": 2.5,
+        "intervalSeconds": 0.8,
+        "acceleration": 1,
+        "ringWidth": 3,
+        "trailLength": 12,
+        "colorMode": 0
+      },
+      "color": {
+        "mode": "gradient",
+        "axis": "radius",
+        "colors": [
+          {
+            "r": 0,
+            "g": 0.1,
+            "b": 1
+          },
+          {
+            "r": 0.15,
+            "g": 0.8,
+            "b": 0.3
+          },
+          {
+            "r": 1,
+            "g": 0.1,
+            "b": 0.2
+          },
+          {
+            "r": 0.8,
+            "g": 0.9,
+            "b": 0
+          },
+          {
+            "r": 0.25,
+            "g": 0.2,
+            "b": 0.7
+          },
+          {
+            "r": 1,
+            "g": 0.6,
+            "b": 0.3
+          },
+          {
+            "r": 0.4,
+            "g": 1,
+            "b": 0.8
+          },
+          {
+            "r": 0.7,
+            "g": 0.1,
+            "b": 0.9
+          }
+        ]
+      }
     }
   ],
   "samples": [
@@ -19511,6 +19650,582 @@
         "g": 0,
         "b": 0
       }
+    },
+    {
+      "presetIndex": 112,
+      "context": {
+        "controllerFrame": 0,
+        "globalControllerFrame": 0,
+        "ledIndex": 0,
+        "unitIndex": 0,
+        "unitRelativeY": -1,
+        "unitPhaseProjection": 0.49
+      },
+      "expected": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      }
+    },
+    {
+      "presetIndex": 112,
+      "context": {
+        "controllerFrame": 0,
+        "globalControllerFrame": 0,
+        "ledIndex": 77,
+        "unitIndex": 0,
+        "unitRelativeY": 0,
+        "unitPhaseProjection": 0.51
+      },
+      "expected": {
+        "r": 0.2,
+        "g": 0.85,
+        "b": 1
+      }
+    },
+    {
+      "presetIndex": 112,
+      "context": {
+        "controllerFrame": 1,
+        "globalControllerFrame": 1,
+        "ledIndex": 78,
+        "unitIndex": 8,
+        "unitRelativeY": 1,
+        "unitPhaseProjection": -0.51
+      },
+      "expected": {
+        "r": 0.2,
+        "g": 0.85,
+        "b": 1
+      }
+    },
+    {
+      "presetIndex": 112,
+      "context": {
+        "controllerFrame": 3,
+        "globalControllerFrame": 3,
+        "ledIndex": 155,
+        "unitIndex": 0,
+        "unitRelativeY": 1,
+        "unitPhaseProjection": -1
+      },
+      "expected": {
+        "r": 0.2,
+        "g": 0.85,
+        "b": 1
+      }
+    },
+    {
+      "presetIndex": 112,
+      "context": {
+        "controllerFrame": 4,
+        "globalControllerFrame": 4,
+        "ledIndex": 1,
+        "unitIndex": 8,
+        "unitRelativeY": -1,
+        "unitPhaseProjection": 0
+      },
+      "expected": {
+        "r": 0.2,
+        "g": 0.85,
+        "b": 1
+      }
+    },
+    {
+      "presetIndex": 112,
+      "context": {
+        "controllerFrame": 19,
+        "globalControllerFrame": 19,
+        "ledIndex": 154,
+        "unitIndex": 8,
+        "unitRelativeY": 0,
+        "unitPhaseProjection": 0.5
+      },
+      "expected": {
+        "r": 0.0010633680555555644,
+        "g": 0.004519314236111148,
+        "b": 0.005316840277777821
+      }
+    },
+    {
+      "presetIndex": 112,
+      "context": {
+        "controllerFrame": 20,
+        "globalControllerFrame": 800,
+        "ledIndex": 77,
+        "unitIndex": 8,
+        "unitRelativeY": 1,
+        "unitPhaseProjection": 1
+      },
+      "expected": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      }
+    },
+    {
+      "presetIndex": 112,
+      "context": {
+        "controllerFrame": 100,
+        "globalControllerFrame": 100,
+        "ledIndex": 78,
+        "unitIndex": 0,
+        "unitRelativeY": -1,
+        "unitPhaseProjection": -0.49
+      },
+      "expected": {
+        "r": 0.16501388888888868,
+        "g": 0.7013090277777769,
+        "b": 0.8250694444444434
+      }
+    },
+    {
+      "presetIndex": 112,
+      "context": {
+        "controllerFrame": 160,
+        "globalControllerFrame": 160,
+        "ledIndex": 33,
+        "unitIndex": 5,
+        "unitRelativeY": 0.01,
+        "unitPhaseProjection": 1
+      },
+      "expected": {
+        "r": 0.09799999999999999,
+        "g": 0.4164999999999999,
+        "b": 0.48999999999999994
+      }
+    },
+    {
+      "presetIndex": 113,
+      "context": {
+        "controllerFrame": 0,
+        "globalControllerFrame": 0,
+        "ledIndex": 0,
+        "unitIndex": 0,
+        "unitRelativeY": -1,
+        "unitPhaseProjection": 0.49
+      },
+      "expected": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      }
+    },
+    {
+      "presetIndex": 113,
+      "context": {
+        "controllerFrame": 0,
+        "globalControllerFrame": 0,
+        "ledIndex": 77,
+        "unitIndex": 0,
+        "unitRelativeY": 0,
+        "unitPhaseProjection": 0.51
+      },
+      "expected": {
+        "r": 0.2,
+        "g": 0.75,
+        "b": 0.1
+      }
+    },
+    {
+      "presetIndex": 113,
+      "context": {
+        "controllerFrame": 1,
+        "globalControllerFrame": 1,
+        "ledIndex": 78,
+        "unitIndex": 8,
+        "unitRelativeY": 1,
+        "unitPhaseProjection": -0.51
+      },
+      "expected": {
+        "r": 0.2,
+        "g": 0.75,
+        "b": 0.1
+      }
+    },
+    {
+      "presetIndex": 113,
+      "context": {
+        "controllerFrame": 3,
+        "globalControllerFrame": 3,
+        "ledIndex": 155,
+        "unitIndex": 0,
+        "unitRelativeY": 1,
+        "unitPhaseProjection": -1
+      },
+      "expected": {
+        "r": 0.2,
+        "g": 0.75,
+        "b": 0.1
+      }
+    },
+    {
+      "presetIndex": 113,
+      "context": {
+        "controllerFrame": 4,
+        "globalControllerFrame": 4,
+        "ledIndex": 1,
+        "unitIndex": 8,
+        "unitRelativeY": -1,
+        "unitPhaseProjection": 0
+      },
+      "expected": {
+        "r": 0.2,
+        "g": 0.75,
+        "b": 0.1
+      }
+    },
+    {
+      "presetIndex": 113,
+      "context": {
+        "controllerFrame": 19,
+        "globalControllerFrame": 19,
+        "ledIndex": 154,
+        "unitIndex": 8,
+        "unitRelativeY": 0,
+        "unitPhaseProjection": 0.5
+      },
+      "expected": {
+        "r": 0.0010633680555555644,
+        "g": 0.003987630208333366,
+        "b": 0.0005316840277777822
+      }
+    },
+    {
+      "presetIndex": 113,
+      "context": {
+        "controllerFrame": 20,
+        "globalControllerFrame": 800,
+        "ledIndex": 77,
+        "unitIndex": 8,
+        "unitRelativeY": 1,
+        "unitPhaseProjection": 1
+      },
+      "expected": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      }
+    },
+    {
+      "presetIndex": 113,
+      "context": {
+        "controllerFrame": 100,
+        "globalControllerFrame": 100,
+        "ledIndex": 78,
+        "unitIndex": 0,
+        "unitRelativeY": -1,
+        "unitPhaseProjection": -0.49
+      },
+      "expected": {
+        "r": 0.16501388888888868,
+        "g": 0.6188020833333325,
+        "b": 0.08250694444444434
+      }
+    },
+    {
+      "presetIndex": 113,
+      "context": {
+        "controllerFrame": 160,
+        "globalControllerFrame": 160,
+        "ledIndex": 33,
+        "unitIndex": 5,
+        "unitRelativeY": 0.01,
+        "unitPhaseProjection": 1
+      },
+      "expected": {
+        "r": 0.09799999999999999,
+        "g": 0.36749999999999994,
+        "b": 0.048999999999999995
+      }
+    },
+    {
+      "presetIndex": 114,
+      "context": {
+        "controllerFrame": 0,
+        "globalControllerFrame": 0,
+        "ledIndex": 0,
+        "unitIndex": 0,
+        "unitRelativeY": -1,
+        "unitPhaseProjection": 0.49
+      },
+      "expected": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      }
+    },
+    {
+      "presetIndex": 114,
+      "context": {
+        "controllerFrame": 0,
+        "globalControllerFrame": 0,
+        "ledIndex": 77,
+        "unitIndex": 0,
+        "unitRelativeY": 0,
+        "unitPhaseProjection": 0.51
+      },
+      "expected": {
+        "r": 1,
+        "g": 0.1,
+        "b": 0
+      }
+    },
+    {
+      "presetIndex": 114,
+      "context": {
+        "controllerFrame": 1,
+        "globalControllerFrame": 1,
+        "ledIndex": 78,
+        "unitIndex": 8,
+        "unitRelativeY": 1,
+        "unitPhaseProjection": -0.51
+      },
+      "expected": {
+        "r": 1,
+        "g": 0.1,
+        "b": 0
+      }
+    },
+    {
+      "presetIndex": 114,
+      "context": {
+        "controllerFrame": 3,
+        "globalControllerFrame": 3,
+        "ledIndex": 155,
+        "unitIndex": 0,
+        "unitRelativeY": 1,
+        "unitPhaseProjection": -1
+      },
+      "expected": {
+        "r": 0,
+        "g": 0.2,
+        "b": 1
+      }
+    },
+    {
+      "presetIndex": 114,
+      "context": {
+        "controllerFrame": 4,
+        "globalControllerFrame": 4,
+        "ledIndex": 1,
+        "unitIndex": 8,
+        "unitRelativeY": -1,
+        "unitPhaseProjection": 0
+      },
+      "expected": {
+        "r": 0,
+        "g": 0.2,
+        "b": 1
+      }
+    },
+    {
+      "presetIndex": 114,
+      "context": {
+        "controllerFrame": 19,
+        "globalControllerFrame": 19,
+        "ledIndex": 154,
+        "unitIndex": 8,
+        "unitRelativeY": 0,
+        "unitPhaseProjection": 0.5
+      },
+      "expected": {
+        "r": 0,
+        "g": 0.0010633680555555644,
+        "b": 0.005316840277777821
+      }
+    },
+    {
+      "presetIndex": 114,
+      "context": {
+        "controllerFrame": 20,
+        "globalControllerFrame": 800,
+        "ledIndex": 77,
+        "unitIndex": 8,
+        "unitRelativeY": 1,
+        "unitPhaseProjection": 1
+      },
+      "expected": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      }
+    },
+    {
+      "presetIndex": 114,
+      "context": {
+        "controllerFrame": 100,
+        "globalControllerFrame": 100,
+        "ledIndex": 78,
+        "unitIndex": 0,
+        "unitRelativeY": -1,
+        "unitPhaseProjection": -0.49
+      },
+      "expected": {
+        "r": 0,
+        "g": 0.16501388888888868,
+        "b": 0.8250694444444434
+      }
+    },
+    {
+      "presetIndex": 114,
+      "context": {
+        "controllerFrame": 160,
+        "globalControllerFrame": 160,
+        "ledIndex": 33,
+        "unitIndex": 5,
+        "unitRelativeY": 0.01,
+        "unitPhaseProjection": 1
+      },
+      "expected": {
+        "r": 0,
+        "g": 0.09799999999999999,
+        "b": 0.48999999999999994
+      }
+    },
+    {
+      "presetIndex": 115,
+      "context": {
+        "controllerFrame": 0,
+        "globalControllerFrame": 0,
+        "ledIndex": 0,
+        "unitIndex": 0,
+        "unitRelativeY": -1,
+        "unitPhaseProjection": 0.49
+      },
+      "expected": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      }
+    },
+    {
+      "presetIndex": 115,
+      "context": {
+        "controllerFrame": 0,
+        "globalControllerFrame": 0,
+        "ledIndex": 77,
+        "unitIndex": 0,
+        "unitRelativeY": 0,
+        "unitPhaseProjection": 0.51
+      },
+      "expected": {
+        "r": 0,
+        "g": 0.1,
+        "b": 1
+      }
+    },
+    {
+      "presetIndex": 115,
+      "context": {
+        "controllerFrame": 1,
+        "globalControllerFrame": 1,
+        "ledIndex": 78,
+        "unitIndex": 8,
+        "unitRelativeY": 1,
+        "unitPhaseProjection": -0.51
+      },
+      "expected": {
+        "r": 0,
+        "g": 0.1,
+        "b": 1
+      }
+    },
+    {
+      "presetIndex": 115,
+      "context": {
+        "controllerFrame": 3,
+        "globalControllerFrame": 3,
+        "ledIndex": 155,
+        "unitIndex": 0,
+        "unitRelativeY": 1,
+        "unitPhaseProjection": -1
+      },
+      "expected": {
+        "r": 1,
+        "g": 0.6,
+        "b": 0.3
+      }
+    },
+    {
+      "presetIndex": 115,
+      "context": {
+        "controllerFrame": 4,
+        "globalControllerFrame": 4,
+        "ledIndex": 1,
+        "unitIndex": 8,
+        "unitRelativeY": -1,
+        "unitPhaseProjection": 0
+      },
+      "expected": {
+        "r": 1,
+        "g": 0.6,
+        "b": 0.3
+      }
+    },
+    {
+      "presetIndex": 115,
+      "context": {
+        "controllerFrame": 19,
+        "globalControllerFrame": 19,
+        "ledIndex": 154,
+        "unitIndex": 8,
+        "unitRelativeY": 0,
+        "unitPhaseProjection": 0.5
+      },
+      "expected": {
+        "r": 0.005316840277777821,
+        "g": 0.0031901041666666926,
+        "b": 0.0015950520833333463
+      }
+    },
+    {
+      "presetIndex": 115,
+      "context": {
+        "controllerFrame": 20,
+        "globalControllerFrame": 800,
+        "ledIndex": 77,
+        "unitIndex": 8,
+        "unitRelativeY": 1,
+        "unitPhaseProjection": 1
+      },
+      "expected": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      }
+    },
+    {
+      "presetIndex": 115,
+      "context": {
+        "controllerFrame": 100,
+        "globalControllerFrame": 100,
+        "ledIndex": 78,
+        "unitIndex": 0,
+        "unitRelativeY": -1,
+        "unitPhaseProjection": -0.49
+      },
+      "expected": {
+        "r": 0.6600555555555547,
+        "g": 0.7425624999999991,
+        "b": 0
+      }
+    },
+    {
+      "presetIndex": 115,
+      "context": {
+        "controllerFrame": 160,
+        "globalControllerFrame": 160,
+        "ledIndex": 33,
+        "unitIndex": 5,
+        "unitRelativeY": 0.01,
+        "unitPhaseProjection": 1
+      },
+      "expected": {
+        "r": 0.39199999999999996,
+        "g": 0.44099999999999995,
+        "b": 0
+      }
     }
   ],
   "frames": [
@@ -33625,6 +34340,510 @@
       "controllerFrame": 2666,
       "unitIndex": 8,
       "sha256": "0ae0c8f1bbc05da1818ce29e3fbaa6ddc7411c33f5f28b9bf1750d1971eb2c68"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 0,
+      "controllerFrame": 0,
+      "unitIndex": 0,
+      "sha256": "29cfb324cddc8ab776c0b041f705cb1d7017dbd0fc03b1d18b8704a06eb21ec5"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 0,
+      "controllerFrame": 16,
+      "unitIndex": 8,
+      "sha256": "b6993e485264a42f93fdce063077a7e25bf4a1b199408370bac34eb4afcdcecb"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 3,
+      "controllerFrame": 3,
+      "unitIndex": 0,
+      "sha256": "8db8c335828830be2e32f010d6489981f73f57939d07c2133e5933b03c96b4db"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 3,
+      "controllerFrame": 19,
+      "unitIndex": 8,
+      "sha256": "d051b686d201ccba6c1eb17dcd89ecf0dc6cd3d6d15f615310c047b040cb1c40"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 4,
+      "controllerFrame": 4,
+      "unitIndex": 0,
+      "sha256": "8edcd520ca319b655007d6231c56a310a6810221866801586a07811aa8ed1abf"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 4,
+      "controllerFrame": 20,
+      "unitIndex": 8,
+      "sha256": "dc1aaa7e4bb6cf99b5888b38795bf71d01e91de1bef862c644b9ae46abcf4b71"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 19,
+      "controllerFrame": 19,
+      "unitIndex": 0,
+      "sha256": "d051b686d201ccba6c1eb17dcd89ecf0dc6cd3d6d15f615310c047b040cb1c40"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 19,
+      "controllerFrame": 35,
+      "unitIndex": 8,
+      "sha256": "d67d53cea9e3f7d45fcf89b6548d8267065ff7ab52af3c6c2e6f28fa91f349b0"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 20,
+      "controllerFrame": 20,
+      "unitIndex": 0,
+      "sha256": "dc1aaa7e4bb6cf99b5888b38795bf71d01e91de1bef862c644b9ae46abcf4b71"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 20,
+      "controllerFrame": 36,
+      "unitIndex": 8,
+      "sha256": "e2bf1d4d35046e52441a24bec01b727715f558d3662984937366a0d287b99e29"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 100,
+      "controllerFrame": 100,
+      "unitIndex": 0,
+      "sha256": "8edcd520ca319b655007d6231c56a310a6810221866801586a07811aa8ed1abf"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 100,
+      "controllerFrame": 116,
+      "unitIndex": 8,
+      "sha256": "dc1aaa7e4bb6cf99b5888b38795bf71d01e91de1bef862c644b9ae46abcf4b71"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 800,
+      "controllerFrame": 800,
+      "unitIndex": 0,
+      "sha256": "487a2d060c82888a10a6d1665c476c8472f88c911bd156abf2d8857925b579b9"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 800,
+      "controllerFrame": 816,
+      "unitIndex": 8,
+      "sha256": "1e13928a71cd1f01b31176e92fa5a47c36c6b097bb5ddfb6e4fa3127d0d303ca"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 1600,
+      "controllerFrame": 1600,
+      "unitIndex": 0,
+      "sha256": "3d48d9b0ac67850fd643e9e491b6d33a64884eb11fe9af5c4f4466af230062b4"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 1600,
+      "controllerFrame": 1616,
+      "unitIndex": 8,
+      "sha256": "cb8e239011e36f9faa4401741c6905e6ff3aec509affe5c4c827532136dac17e"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 2650,
+      "controllerFrame": 2650,
+      "unitIndex": 0,
+      "sha256": "cf2f1916b801916a70beb458c12480393a40aac36eea55257c3cb5406541a230"
+    },
+    {
+      "presetIndex": 112,
+      "globalFrame": 2650,
+      "controllerFrame": 2666,
+      "unitIndex": 8,
+      "sha256": "744a56705b00bf1e0d8bd0d891f53a262238104059c7e528a863c73e4e7d7e13"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 0,
+      "controllerFrame": 0,
+      "unitIndex": 0,
+      "sha256": "47b5d3c8918ce4b2c6c2b588bbf6cc71e7ec6dceecf4a2db663da7cfe06af677"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 0,
+      "controllerFrame": 16,
+      "unitIndex": 8,
+      "sha256": "2388e0135712d6d14c9aac9cb5a13593c2593a3df0bb28a0de9b89bb124e910c"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 3,
+      "controllerFrame": 3,
+      "unitIndex": 0,
+      "sha256": "6c29363ab81cac926e68069660a51fc26dc0382326a17ae208ff2188c355c982"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 3,
+      "controllerFrame": 19,
+      "unitIndex": 8,
+      "sha256": "7897fc77fc3ffcfa18a339a4146a5e4fcfd2316d20b91595d87bee2e60d08086"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 4,
+      "controllerFrame": 4,
+      "unitIndex": 0,
+      "sha256": "a4a7a22e84458289f451139e45c5bf593b81955cdf819407afa837dec2749a16"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 4,
+      "controllerFrame": 20,
+      "unitIndex": 8,
+      "sha256": "dc8b54521e2a715c1681c584b3f001015c875008b5661c60ae47cadde626598d"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 19,
+      "controllerFrame": 19,
+      "unitIndex": 0,
+      "sha256": "7897fc77fc3ffcfa18a339a4146a5e4fcfd2316d20b91595d87bee2e60d08086"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 19,
+      "controllerFrame": 35,
+      "unitIndex": 8,
+      "sha256": "6c29363ab81cac926e68069660a51fc26dc0382326a17ae208ff2188c355c982"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 20,
+      "controllerFrame": 20,
+      "unitIndex": 0,
+      "sha256": "dc8b54521e2a715c1681c584b3f001015c875008b5661c60ae47cadde626598d"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 20,
+      "controllerFrame": 36,
+      "unitIndex": 8,
+      "sha256": "a4a7a22e84458289f451139e45c5bf593b81955cdf819407afa837dec2749a16"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 100,
+      "controllerFrame": 100,
+      "unitIndex": 0,
+      "sha256": "a4a7a22e84458289f451139e45c5bf593b81955cdf819407afa837dec2749a16"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 100,
+      "controllerFrame": 116,
+      "unitIndex": 8,
+      "sha256": "dc8b54521e2a715c1681c584b3f001015c875008b5661c60ae47cadde626598d"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 800,
+      "controllerFrame": 800,
+      "unitIndex": 0,
+      "sha256": "47b5d3c8918ce4b2c6c2b588bbf6cc71e7ec6dceecf4a2db663da7cfe06af677"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 800,
+      "controllerFrame": 816,
+      "unitIndex": 8,
+      "sha256": "2388e0135712d6d14c9aac9cb5a13593c2593a3df0bb28a0de9b89bb124e910c"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 1600,
+      "controllerFrame": 1600,
+      "unitIndex": 0,
+      "sha256": "47b5d3c8918ce4b2c6c2b588bbf6cc71e7ec6dceecf4a2db663da7cfe06af677"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 1600,
+      "controllerFrame": 1616,
+      "unitIndex": 8,
+      "sha256": "2388e0135712d6d14c9aac9cb5a13593c2593a3df0bb28a0de9b89bb124e910c"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 2650,
+      "controllerFrame": 2650,
+      "unitIndex": 0,
+      "sha256": "f5a1e039c57695a778acecb811df8501c969962b31cfdc826e7bd57e5694c299"
+    },
+    {
+      "presetIndex": 113,
+      "globalFrame": 2650,
+      "controllerFrame": 2666,
+      "unitIndex": 8,
+      "sha256": "b3583651b1b1f42ece554fff607b8c106a35f5c66822203f6b643661bb6bb052"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 0,
+      "controllerFrame": 0,
+      "unitIndex": 0,
+      "sha256": "efa88550f2e0c1b75c8ee4f846f5af50fff634a5805ab8d497a4ac7154ae6a51"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 0,
+      "controllerFrame": 16,
+      "unitIndex": 8,
+      "sha256": "90db7de28d81b976464a576bc8255787d419bb38ba0a4797d0969eae59fe4ab2"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 3,
+      "controllerFrame": 3,
+      "unitIndex": 0,
+      "sha256": "05ac60023a79339d14a4e2db064d31e7e4e804e384bfbf87a52dc1878d0ada0a"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 3,
+      "controllerFrame": 19,
+      "unitIndex": 8,
+      "sha256": "d2acb28ac5ee6384b84ad7c85aa89827d0e30a4272f62b11d57899ca430a4236"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 4,
+      "controllerFrame": 4,
+      "unitIndex": 0,
+      "sha256": "af4b99bacbcc71f86e3867dff919ded5057f5fbe85b7be8f35c08bd8f5fd3c4c"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 4,
+      "controllerFrame": 20,
+      "unitIndex": 8,
+      "sha256": "2d5d458890696f538563536cc36748d733c87176b3eb83cb2ea3c68d78991ddf"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 19,
+      "controllerFrame": 19,
+      "unitIndex": 0,
+      "sha256": "d2acb28ac5ee6384b84ad7c85aa89827d0e30a4272f62b11d57899ca430a4236"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 19,
+      "controllerFrame": 35,
+      "unitIndex": 8,
+      "sha256": "ba718e4f536291eaf42c843fd3429243dddcfd4accf4cb5a8d1f9ab9b3431efb"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 20,
+      "controllerFrame": 20,
+      "unitIndex": 0,
+      "sha256": "2d5d458890696f538563536cc36748d733c87176b3eb83cb2ea3c68d78991ddf"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 20,
+      "controllerFrame": 36,
+      "unitIndex": 8,
+      "sha256": "d9cfb7f2d6ca42a2c8480a5db18632555da2a47c5b6d6964dffc550acc7557d1"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 100,
+      "controllerFrame": 100,
+      "unitIndex": 0,
+      "sha256": "d9cfb7f2d6ca42a2c8480a5db18632555da2a47c5b6d6964dffc550acc7557d1"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 100,
+      "controllerFrame": 116,
+      "unitIndex": 8,
+      "sha256": "69f7b20991048fa0e3f32aeecc6cdfa5c924253b1916f09ec4df427cd7965e67"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 800,
+      "controllerFrame": 800,
+      "unitIndex": 0,
+      "sha256": "8ef21d687223acedcea11c049b27e6ffb5c69a50b31a2cbc53b097d2a0ef92e2"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 800,
+      "controllerFrame": 816,
+      "unitIndex": 8,
+      "sha256": "de24120ba6c893c24c5f363a68a09ea249b90548c539a57e1f06e5bf4dd8d834"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 1600,
+      "controllerFrame": 1600,
+      "unitIndex": 0,
+      "sha256": "efa88550f2e0c1b75c8ee4f846f5af50fff634a5805ab8d497a4ac7154ae6a51"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 1600,
+      "controllerFrame": 1616,
+      "unitIndex": 8,
+      "sha256": "90db7de28d81b976464a576bc8255787d419bb38ba0a4797d0969eae59fe4ab2"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 2650,
+      "controllerFrame": 2650,
+      "unitIndex": 0,
+      "sha256": "1dcfc086b844fd944dab524392f94674fcdd3b2100f3c422f07baf5172079ee6"
+    },
+    {
+      "presetIndex": 114,
+      "globalFrame": 2650,
+      "controllerFrame": 2666,
+      "unitIndex": 8,
+      "sha256": "23c1d80fd38c108f1305a3b6f15b8814e07a343a736f29b1d7a5f0acf94ac834"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 0,
+      "controllerFrame": 0,
+      "unitIndex": 0,
+      "sha256": "be112381e56b0c3f19144860c0782373e415fcef05fc96802e2fbfb8f65bc75e"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 0,
+      "controllerFrame": 16,
+      "unitIndex": 8,
+      "sha256": "2c5ea00e7bdf4ddf83d40b1be04075f68a40a1c47843ed8405eff1aedce0c954"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 3,
+      "controllerFrame": 3,
+      "unitIndex": 0,
+      "sha256": "108e6c5c64276f7869d108a9acf597b0a2db00192a150c202c9b7bc7fbc28681"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 3,
+      "controllerFrame": 19,
+      "unitIndex": 8,
+      "sha256": "6c55bf56d0de1d1db6afcf9e78e0b27252b77ed31a776f225ff78f7f54df4ca7"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 4,
+      "controllerFrame": 4,
+      "unitIndex": 0,
+      "sha256": "62677931d7b828aa44f7a45a4db88cc40cf0cc42465c911684f17e187529b126"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 4,
+      "controllerFrame": 20,
+      "unitIndex": 8,
+      "sha256": "b3c00356b50036d81b6d8b8c7bda272629919f61b6907dbb1603972f8b4ce47c"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 19,
+      "controllerFrame": 19,
+      "unitIndex": 0,
+      "sha256": "6c55bf56d0de1d1db6afcf9e78e0b27252b77ed31a776f225ff78f7f54df4ca7"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 19,
+      "controllerFrame": 35,
+      "unitIndex": 8,
+      "sha256": "f21ca8488ccd686b7fdeb9b25e7dd9f948ba94e0f35cb4236672068d5b82bbd9"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 20,
+      "controllerFrame": 20,
+      "unitIndex": 0,
+      "sha256": "b3c00356b50036d81b6d8b8c7bda272629919f61b6907dbb1603972f8b4ce47c"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 20,
+      "controllerFrame": 36,
+      "unitIndex": 8,
+      "sha256": "c2df7fbddfd32b37a6edb1deb02e432449238b942a75602d595e2f008c3e5eb9"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 100,
+      "controllerFrame": 100,
+      "unitIndex": 0,
+      "sha256": "d53b1f5abb4a414e7a31c19c9b17357afa2bcd5a4c0af1b37a782af02e92d452"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 100,
+      "controllerFrame": 116,
+      "unitIndex": 8,
+      "sha256": "76506800dd76d4baeab339695e1287090aaf237345710837ae5856381e6b2f4d"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 800,
+      "controllerFrame": 800,
+      "unitIndex": 0,
+      "sha256": "6ec0602a75eb074d966a135a9b90544bce24b93f88479a7c7c2bbe7b924f8614"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 800,
+      "controllerFrame": 816,
+      "unitIndex": 8,
+      "sha256": "f9f7dd4063ed3f60d7df3c5fa4313a14875a909f817752a608df03439859e872"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 1600,
+      "controllerFrame": 1600,
+      "unitIndex": 0,
+      "sha256": "33d22352199f141274b26615b572c0a03c95626e7f5428bb8e6358868a64d95e"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 1600,
+      "controllerFrame": 1616,
+      "unitIndex": 8,
+      "sha256": "55c43df92fec556ed57f38f7aecb9d1f777c006c7efe9164273a5a7b9afd1e57"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 2650,
+      "controllerFrame": 2650,
+      "unitIndex": 0,
+      "sha256": "86271c3d1e6a1e84a769a563e66d1bcfa434080dccd1c9fc2c3cf6c9ec8ab450"
+    },
+    {
+      "presetIndex": 115,
+      "globalFrame": 2650,
+      "controllerFrame": 2666,
+      "unitIndex": 8,
+      "sha256": "8310f18a23e3d6186d93a367952fd1eb186c087b32585e88088fd7cb35698c15"
     }
   ],
   "unitVariations": [
@@ -39231,6 +40450,960 @@
         17.25
       ],
       "completionFrames": 1116
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "fallSeconds",
+          "from": 10,
+          "to": 0.35,
+          "distribution": "linear"
+        }
+      },
+      "values": [
+        10,
+        8.75,
+        7.5,
+        6.5,
+        5.25,
+        4,
+        2.75,
+        1.5,
+        0.25
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "fallSeconds",
+          "from": 10,
+          "to": 0.35,
+          "distribution": "skip"
+        }
+      },
+      "values": [
+        10,
+        5.25,
+        0.25,
+        6.5,
+        1.5,
+        7.5,
+        2.75,
+        8.75,
+        4
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "fallSeconds",
+          "from": 10,
+          "to": 0.35,
+          "distribution": "random"
+        }
+      },
+      "values": [
+        7.75,
+        2.5,
+        4,
+        8.25,
+        3.25,
+        5,
+        4.75,
+        1.5,
+        5.75
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "intervalSeconds",
+          "from": 10,
+          "to": 0.12000000000000001,
+          "distribution": "linear"
+        }
+      },
+      "values": [
+        10,
+        8.75,
+        7.55,
+        6.3,
+        5.05,
+        3.8,
+        2.6,
+        1.35,
+        0.1
+      ],
+      "completionFrames": 1200
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "intervalSeconds",
+          "from": 10,
+          "to": 0.12000000000000001,
+          "distribution": "skip"
+        }
+      },
+      "values": [
+        10,
+        5.05,
+        0.1,
+        6.3,
+        1.35,
+        7.55,
+        2.6,
+        8.75,
+        3.8
+      ],
+      "completionFrames": 1200
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "intervalSeconds",
+          "from": 10,
+          "to": 0.12000000000000001,
+          "distribution": "random"
+        }
+      },
+      "values": [
+        7.8,
+        2.2,
+        3.85,
+        8.25,
+        3.2,
+        4.75,
+        4.5,
+        1.3,
+        5.75
+      ],
+      "completionFrames": 990
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "acceleration",
+          "from": 4,
+          "to": 1.1,
+          "distribution": "linear"
+        }
+      },
+      "values": [
+        4,
+        3.75,
+        3.25,
+        3,
+        2.5,
+        2.25,
+        1.75,
+        1.5,
+        1
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "acceleration",
+          "from": 4,
+          "to": 1.1,
+          "distribution": "skip"
+        }
+      },
+      "values": [
+        4,
+        2.5,
+        1,
+        3,
+        1.5,
+        3.25,
+        1.75,
+        3.75,
+        2.25
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "acceleration",
+          "from": 4,
+          "to": 1.1,
+          "distribution": "random"
+        }
+      },
+      "values": [
+        3.25,
+        1.75,
+        2.25,
+        3.5,
+        2,
+        2.5,
+        2.5,
+        1.5,
+        2.75
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "ringWidth",
+          "from": 20,
+          "to": 1.4,
+          "distribution": "linear"
+        }
+      },
+      "values": [
+        20,
+        18,
+        15,
+        13,
+        11,
+        8,
+        6,
+        4,
+        1
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "ringWidth",
+          "from": 20,
+          "to": 1.4,
+          "distribution": "skip"
+        }
+      },
+      "values": [
+        20,
+        11,
+        1,
+        13,
+        4,
+        15,
+        6,
+        18,
+        8
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "ringWidth",
+          "from": 20,
+          "to": 1.4,
+          "distribution": "random"
+        }
+      },
+      "values": [
+        16,
+        5,
+        8,
+        17,
+        7,
+        10,
+        10,
+        4,
+        12
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "trailLength",
+          "from": 60,
+          "to": 0.4,
+          "distribution": "linear"
+        }
+      },
+      "values": [
+        60,
+        53,
+        45,
+        38,
+        30,
+        23,
+        15,
+        8,
+        0
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "trailLength",
+          "from": 60,
+          "to": 0.4,
+          "distribution": "skip"
+        }
+      },
+      "values": [
+        60,
+        30,
+        0,
+        38,
+        8,
+        45,
+        15,
+        53,
+        23
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "trailLength",
+          "from": 60,
+          "to": 0.4,
+          "distribution": "random"
+        }
+      },
+      "values": [
+        47,
+        13,
+        23,
+        50,
+        19,
+        28,
+        27,
+        8,
+        34
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "colorMode",
+          "from": 2,
+          "to": 0.4,
+          "distribution": "linear"
+        }
+      },
+      "values": [
+        2,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "colorMode",
+          "from": 2,
+          "to": 0.4,
+          "distribution": "skip"
+        }
+      },
+      "values": [
+        2,
+        1,
+        0,
+        1,
+        1,
+        2,
+        1,
+        2,
+        1
+      ],
+      "completionFrames": 96
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        },
+        "unitVariation": {
+          "parameter": "colorMode",
+          "from": 2,
+          "to": 0.4,
+          "distribution": "random"
+        }
+      },
+      "values": [
+        2,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "completionFrames": 32
     }
   ],
   "unitFade": {
@@ -45735,6 +47908,156 @@
       ],
       "totalFrames": 120,
       "sha256": "228704f61cdd02d3c8f6feedfd95ad3677537edf51e919501b311158af538de1"
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2.5,
+          "intervalSeconds": 0.8,
+          "acceleration": 1,
+          "ringWidth": 3,
+          "trailLength": 12,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        }
+      },
+      "unitCount": 9,
+      "leds": [
+        0,
+        1,
+        2,
+        38,
+        77,
+        78,
+        117,
+        153,
+        154,
+        155
+      ],
+      "totalFrames": 192,
+      "sha256": "73144097c2d3794f18083466471c59cdd34b7cbe0e4a388e9e2a34c0bb19c16d"
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 1.5,
+          "intervalSeconds": 2.5,
+          "acceleration": 1,
+          "ringWidth": 1,
+          "trailLength": 0,
+          "colorMode": 1
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 1,
+              "g": 1,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.1
+            },
+            {
+              "r": 0.8,
+              "g": 0,
+              "b": 0
+            }
+          ]
+        }
+      },
+      "unitCount": 9,
+      "leds": [
+        0,
+        1,
+        2,
+        38,
+        77,
+        78,
+        117,
+        153,
+        154,
+        155
+      ],
+      "totalFrames": 200,
+      "sha256": "968f66380a5127158cd09510f0709d503a034b37d9b3ada0a9d027b9c490525a"
+    },
+    {
+      "preset": {
+        "schemaVersion": 2,
+        "effectId": "falling-rings",
+        "parameters": {
+          "fallSeconds": 2,
+          "intervalSeconds": 3,
+          "acceleration": 3.25,
+          "ringWidth": 6,
+          "trailLength": 30,
+          "colorMode": 0
+        },
+        "color": {
+          "mode": "gradient",
+          "axis": "radius",
+          "colors": [
+            {
+              "r": 0.2,
+              "g": 0.85,
+              "b": 1
+            },
+            {
+              "r": 1,
+              "g": 0.2,
+              "b": 0.75
+            },
+            {
+              "r": 1,
+              "g": 0.7,
+              "b": 0.15
+            }
+          ]
+        }
+      },
+      "unitCount": 9,
+      "leds": [
+        0,
+        1,
+        2,
+        38,
+        77,
+        78,
+        117,
+        153,
+        154,
+        155
+      ],
+      "totalFrames": 720,
+      "sha256": "347fd95b48a57b47ab5b86962651c8985a509e3e41d143f9dc128840b400765d"
     }
   ],
   "rainLines": {
@@ -46033,6 +48356,16 @@
         "effectId": "flash-fade",
         "fps": 60,
         "sha256": "ca5f7519ebf2b2997df25f05c30e45306a86872fc5ef416ee3f4b87560d9bcd8"
+      },
+      {
+        "effectId": "falling-rings",
+        "fps": 40,
+        "sha256": "8ba39d2a93fa39a97043860fecec97d4cb37e0b00d157b14a9ec9d394694ad85"
+      },
+      {
+        "effectId": "falling-rings",
+        "fps": 60,
+        "sha256": "d0b3aa01cc4b295febd701601a75649d78a02aecc39433825d65288022fecf1d"
       }
     ]
   },

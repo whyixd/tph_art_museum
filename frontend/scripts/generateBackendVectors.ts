@@ -35,6 +35,7 @@ const ids = [
   'wave-split',
   'color-roam',
   'flash-fade',
+  'falling-rings',
 ] as const
 
 const gradient8 = [
@@ -224,6 +225,16 @@ const unitEffectCases: [EffectPreset, number][] = [
   [{ ...createDefaultEffectPreset('firework-rise'), parameters: {
     ...createDefaultEffectPreset('firework-rise').parameters, direction: 1, trailColor: 1, randomness: 1, gapSeconds: 0,
   }, color: { mode: 'gradient', axis: 'radius', colors: [{ r: 1, g: 1, b: 1 }, { r: 1, g: 0.7, b: 0.1 }, { r: 0.8, g: 0, b: 0 }] } }, 9],
+  // 墜落光環：預設，以及等速細環無拖尾依拖尾變色、強加速寬環長拖尾每環一色（間隔長於落下，兩輪看完整落下）。
+  // falling-rings: default, and a constant-speed thin ring without trail coloured by trail, and a strongly
+  // accelerating wide ring with a long trail, one colour per ring (interval longer than the fall, so two rounds show whole falls).
+  [createDefaultEffectPreset('falling-rings'), 9],
+  [{ ...createDefaultEffectPreset('falling-rings'), parameters: {
+    fallSeconds: 1.5, intervalSeconds: 2.5, acceleration: 1, ringWidth: 1, trailLength: 0, colorMode: 1,
+  }, color: { mode: 'gradient', axis: 'radius', colors: [{ r: 1, g: 1, b: 1 }, { r: 1, g: 0.7, b: 0.1 }, { r: 0.8, g: 0, b: 0 }] } }, 9],
+  [{ ...createDefaultEffectPreset('falling-rings'), parameters: {
+    fallSeconds: 2, intervalSeconds: 3, acceleration: 3.25, ringWidth: 6, trailLength: 30, colorMode: 0,
+  } }, 9],
 ]
 const unitEffects = unitEffectCases.map(([preset, unitCount]) => {
   const totalFrames = 2 * getEffectCompletion(preset, 40, unitCount)!.frames
